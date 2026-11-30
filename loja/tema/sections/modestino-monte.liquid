@@ -105,9 +105,15 @@
           <div class="m-tamarte" id="tam-arte" hidden>
             <p>Tamanho da arte nas costas</p>
             <div role="radiogroup" aria-label="Tamanho da arte">
-              <button type="button" data-cm="10" aria-pressed="true">Pequena<small>10 cm</small></button>
-              <button type="button" data-cm="20" aria-pressed="false">Média<small>20 cm</small></button>
+              <button type="button" data-cm="10" aria-pressed="false">Pequena<small>10 cm</small></button>
+              <button type="button" data-cm="20" aria-pressed="true">Média<small>20 cm</small></button>
               <button type="button" data-cm="30" aria-pressed="false">Grande<small>30 cm</small></button>
+            </div>
+            <p>Posição nas costas</p>
+            <div role="radiogroup" aria-label="Posição da arte" data-lados>
+              <button type="button" data-lado="esquerdo" aria-pressed="false">Esquerdo</button>
+              <button type="button" data-lado="centro" aria-pressed="true">Centro</button>
+              <button type="button" data-lado="direito" aria-pressed="false">Direito</button>
             </div>
           </div>
           <div class="m-artes" id="artes-costas"></div>
@@ -141,7 +147,7 @@
   const $ = s => document.querySelector(s);
   const brl = v => v.toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
   const desc = n => n >= 3 ? 5 : n === 2 ? 3.75 : 0;
-  const st = {cor: 'Preto', frente: null, costas: null, etapa: 1, cm: 10};
+  const st = {cor: 'Preto', frente: null, costas: null, etapa: 1, cm: 20, lado: 'centro'};
   const seloDe = (it) => it && D.selos && D.selos[it.handle];
   const vf = $('#vista-frente'), vc = $('#vista-costas');
   let noCarrinho = 0;
@@ -161,9 +167,9 @@
     });
     const sel = seloDe(st.costas), ov = vc.querySelector('.m-vista__selo');
     $('#tam-arte').hidden = !sel;
-    if (sel && st.cm !== 10) {
+    if (sel) {
       vc.querySelector('img').src = D.lisa.costas[st.cor];
-      ov.src = sel; ov.style.height = (st.cm * 0.75) + '%'; ov.hidden = false;
+      ov.src = sel; ov.style.height = (st.cm * 0.75) + '%'; ov.style.left = ({esquerdo: 37.4, centro: 50, direito: 62.6})[st.lado] + '%'; ov.hidden = false;
     } else { ov.hidden = true; }
     vf.hidden = st.etapa === 3; vc.hidden = st.etapa < 3;
     document.querySelector('.m-monte__vista').classList.toggle('m-monte__vista--dupla', st.etapa === 4);
@@ -188,7 +194,7 @@
     document.querySelectorAll('.m-passos li').forEach(l => l.classList.toggle('feito', +l.dataset.p <= n));
     if (n === 2) lista('#artes-frente', D.frente, 'frente');
     if (n === 3) lista('#artes-costas', D.costas, 'costas');
-    if (n === 4) { $('#monte-resumo').textContent = `${st.cor} · frente: ${st.frente ? st.frente.titulo : 'lisa'} · costas: ${st.costas ? st.costas.titulo : 'sem arte'}${seloDe(st.costas) ? ' (' + st.cm + ' cm)' : ''}`; preco(); }
+    if (n === 4) { $('#monte-resumo').textContent = `${st.cor} · frente: ${st.frente ? st.frente.titulo : 'lisa'} · costas: ${st.costas ? st.costas.titulo : 'sem arte'}${seloDe(st.costas) ? ' (' + st.cm + ' cm, ' + st.lado + ')' : ''}`; preco(); }
     vista();
     if (iniciou && window.innerWidth < 860) document.querySelector('.m-monte__grid').scrollIntoView({behavior: 'smooth'});
   }
@@ -218,8 +224,11 @@
     caixa.querySelector('p').textContent = it.titulo + ' · toque para fechar';
     caixa.hidden = false; document.body.style.overflow = 'hidden';
   }));
-  document.querySelectorAll('#tam-arte button').forEach((b) => b.addEventListener('click', () => {
-    st.cm = +b.dataset.cm; document.querySelectorAll('#tam-arte button').forEach((x) => x.setAttribute('aria-pressed', x === b)); vista();
+  document.querySelectorAll('#tam-arte [data-lado]').forEach((b) => b.addEventListener('click', () => {
+    st.lado = b.dataset.lado; document.querySelectorAll('#tam-arte [data-lado]').forEach((x) => x.setAttribute('aria-pressed', x === b)); vista();
+  }));
+  document.querySelectorAll('#tam-arte [data-cm]').forEach((b) => b.addEventListener('click', () => {
+    st.cm = +b.dataset.cm; document.querySelectorAll('#tam-arte [data-cm]').forEach((x) => x.setAttribute('aria-pressed', x === b)); vista();
   }));
   document.querySelectorAll('[data-ir]').forEach(b => b.addEventListener('click', () => ir(+b.dataset.ir)));
 
@@ -236,7 +245,7 @@
         'Costas': st.costas ? st.costas.titulo : 'Sem arte',
         '_img_frente': imgF(), '_img_costas': imgC()
       };
-      if (seloDe(st.costas)) props['Tamanho da arte (costas)'] = ({10:'Pequena',20:'Média',30:'Grande'})[st.cm] + ' (' + st.cm + ' cm)';
+      if (seloDe(st.costas)) { props['Tamanho da arte (costas)'] = ({10:'Pequena',20:'Média',30:'Grande'})[st.cm] + ' (' + st.cm + ' cm)'; props['Posição da arte (costas)'] = st.lado[0].toUpperCase() + st.lado.slice(1); }
       const r = await fetch('/cart/add.js', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({items: [{id: v.id, quantity: 1, properties: props}]})});
       if (!r.ok) throw new Error();
       window.location.href = '/cart';
@@ -298,6 +307,7 @@
 .m-vista img.m-vista__selo{position:absolute;left:37.4%;top:19.3%;width:auto!important;max-width:none;object-fit:contain!important;transform:translateX(-50%);pointer-events:none;aspect-ratio:auto!important;display:block}
 .m-vista img.m-vista__selo[hidden]{display:none}
 .m-tamarte{margin:0 0 12px}.m-tamarte p{margin:0 0 6px;font-size:.85rem}
+.m-tamarte div+p{margin-top:10px}
 .m-tamarte div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .m-tamarte button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:48px;border:1px solid #6E675F;border-radius:8px;background:transparent;font:inherit;cursor:pointer}
 .m-tamarte button small{font-size:.7rem;opacity:.75}
