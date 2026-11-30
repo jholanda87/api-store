@@ -31,7 +31,19 @@
   "frente": [
     {%- assign primeiro = true -%}
     {%- for p in collections.all.products -%}
-      {%- if p.tags contains 'basico' and p.tags contains 'progressivo' and p.handle != 'camiseta-basica-modestino' -%}
+      {%- liquid
+        assign na_frente = false
+        if p.tags contains 'basico' and p.tags contains 'progressivo'
+          assign na_frente = true
+        endif
+        if p.tags contains 'estampada' and p.tags contains 'peito'
+          assign na_frente = true
+        endif
+        if p.handle == 'camiseta-basica-modestino'
+          assign na_frente = false
+        endif
+      -%}
+      {%- if na_frente -%}
         {%- unless primeiro -%},{%- endunless -%}{%- assign primeiro = false -%}
         {%- render 'modestino-monte-item', p: p -%}
       {%- endif -%}
@@ -47,6 +59,7 @@
   "costas": [
     {%- assign primeiro = true -%}
     {%- for p in collections.all.products -%}
+      {%- if p.tags contains 'estampada' and p.tags contains 'peito' -%}{%- continue -%}{%- endif -%}
       {%- if p.tags contains 'estampada' -%}
         {%- unless primeiro -%},{%- endunless -%}{%- assign primeiro = false -%}
         {%- render 'modestino-monte-item', p: p -%}
@@ -62,7 +75,7 @@
       <h1 class="m-mhero__titulo">Monte a <em>sua</em> camiseta</h1>
       <p class="m-mhero__sub">Escolha a cor e as artes da frente e das costas.<br>Ou deixe lisa.</p>
       <div class="m-mhero__fatos">
-        <p class="m-fato"><strong>+640</strong><span>combinações possíveis</span></p>
+        <p class="m-fato"><strong>+800</strong><span>combinações possíveis</span></p>
         <p class="m-fato"><strong>Sempre</strong><span>estampas novas</span></p>
       </div>
       <ul class="m-mhero__precos" aria-label="Preços">
@@ -70,7 +83,7 @@
         <li><strong>R$ 90</strong> com arte</li>
         <li><strong>R$ 99</strong> exclusivas</li>
       </ul>
-      <p class="m-mhero__nota">3 cores · 9 opções de frente · 24 de costas. Feita sob encomenda: 5 dias para personalizar + 2 para despacho.</p>
+      <p class="m-mhero__nota">3 cores · 10 opções de frente · 27 de costas. Feita sob encomenda: 5 dias para personalizar + 2 para despacho.</p>
     </header>
 
     <ol class="m-passos" aria-label="Etapas">
@@ -116,6 +129,7 @@
               <button type="button" data-lado="direito" aria-pressed="false">Direito</button>
             </div>
           </div>
+          <div class="m-tamarte" id="est-arte" hidden><p>Tamanho da estampa</p><div role="radiogroup" aria-label="Tamanho da estampa" id="est-botoes"></div></div>
           <div class="m-artes" id="artes-costas"></div>
           <div class="m-navs"><button type="button" class="m-voltar" data-ir="2">← Frente</button><button type="button" class="m-btn m-btn--primario m-seguir" data-ir="4">Ver a minha →</button></div>
         </div>
@@ -154,7 +168,7 @@
   fetch('/cart.js').then(r => r.json()).then(c => { noCarrinho = c.items.filter(i => i.final_price < 9900).reduce((s, i) => s + i.quantity, 0); preco(); }).catch(() => {});
 
   const imgF = () => st.frente ? st.frente.img[st.cor] : D.lisa.frente[st.cor];
-  const imgC = () => st.costas ? st.costas.img[st.cor] : D.lisa.costas[st.cor];
+  const imgC = () => !st.costas ? D.lisa.costas[st.cor] : (st.costas.ests && st.est && st.costas.imgE && st.costas.imgE[st.cor] && st.costas.imgE[st.cor][st.est]) || st.costas.img[st.cor];
 
   function vista() {
     vf.querySelector('img').src = imgF(); vf.querySelector('img').alt = 'Frente: ' + (st.frente ? st.frente.titulo : 'lisa') + ', ' + st.cor;
@@ -165,6 +179,16 @@
       const zi = fig.querySelector('.m-zoom img'); if (a) zi.src = a; else zi.removeAttribute('src');
       fig.querySelector('.m-zoom__btn').hidden = !a;
     });
+    const ests = st.costas && st.costas.ests, eb = $('#est-botoes');
+    $('#est-arte').hidden = !ests;
+    if (ests) {
+      if (!st.est || !ests.includes(st.est)) st.est = ests.includes('Média') ? 'Média' : ests[0];
+      const ordem = ['Pequena', 'Média', 'Grande'], lst = ordem.filter((e) => ests.includes(e));
+      if (eb.dataset.h !== st.costas.handle) { eb.dataset.h = st.costas.handle; eb.innerHTML = lst.map((e) => `<button type="button" data-est="${e}">${e}</button>`).join(''); eb.style.gridTemplateColumns = `repeat(${lst.length},1fr)`;
+        eb.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { st.est = b.dataset.est; vista(); })); }
+      eb.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.est === st.est));
+      vc.querySelector('img').src = imgC();
+    }
     const sel = seloDe(st.costas), ov = vc.querySelector('.m-vista__selo');
     $('#tam-arte').hidden = !sel;
     if (sel) {
@@ -195,7 +219,7 @@
     document.querySelectorAll('.m-passos li').forEach(l => l.classList.toggle('feito', +l.dataset.p <= n));
     if (n === 2) lista('#artes-frente', D.frente, 'frente');
     if (n === 3) lista('#artes-costas', D.costas, 'costas');
-    if (n === 4) { $('#monte-resumo').textContent = `${st.cor} · frente: ${st.frente ? st.frente.titulo : 'lisa'} · costas: ${st.costas ? st.costas.titulo : 'sem arte'}${seloDe(st.costas) ? ' (' + st.cm + ' cm, ' + (st.cm === 10 ? st.lado : 'centro') + ')' : ''}`; preco(); }
+    if (n === 4) { $('#monte-resumo').textContent = `${st.cor} · frente: ${st.frente ? st.frente.titulo : 'lisa'} · costas: ${st.costas ? st.costas.titulo : 'sem arte'}${st.costas && st.costas.ests ? ' (' + st.est + ')' : ''}${seloDe(st.costas) ? ' (' + st.cm + ' cm, ' + (st.cm === 10 ? st.lado : 'centro') + ')' : ''}`; preco(); }
     vista();
     if (iniciou && window.innerWidth < 860) document.querySelector('.m-monte__grid').scrollIntoView({behavior: 'smooth'});
   }
@@ -239,13 +263,14 @@
     const handle = st.costas ? st.costas.handle : st.frente ? st.frente.handle : 'camiseta-basica-modestino';
     try {
       const p = await (await fetch(`/products/${handle}.js`)).json();
-      const v = p.variants.find(x => x.options[0] === st.cor && x.options[1] === tam);
+      const v = p.variants.find(x => x.options[0] === st.cor && x.options[1] === tam && (!x.options[2] || x.options[2] === st.est));
       if (!v) throw new Error();
       const props = {
         'Frente': st.frente ? st.frente.titulo : 'Lisa',
         'Costas': st.costas ? st.costas.titulo : 'Sem arte',
         '_img_frente': imgF(), '_img_costas': imgC()
       };
+      if (st.costas && st.costas.ests) props['Tamanho da estampa (costas)'] = st.est;
       if (seloDe(st.costas)) { props['Tamanho da arte (costas)'] = ({10:'Pequena',20:'Média',30:'Grande'})[st.cm] + ' (' + st.cm + ' cm)'; const ld = st.cm === 10 ? st.lado : 'centro'; props['Posição da arte (costas)'] = ld[0].toUpperCase() + ld.slice(1); }
       const r = await fetch('/cart/add.js', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({items: [{id: v.id, quantity: 1, properties: props}]})});
       if (!r.ok) throw new Error();

@@ -31,4 +31,10 @@
     endif
   endfor
 -%}
-{"handle":{{ p.handle | json }},"titulo":{{ p.title | json }},"preco":{{ p.price }},"exclusiva":{% if p.tags contains 'exclusiva' %}true{% else %}false{% endif %},"arte":{% if a_preto != '' %}{"Preto":{{ a_preto | json }},"Mapple Brown":{{ a_mapple | default: a_preto | json }},"Off White":{{ a_off | default: a_preto | json }}}{% else %}null{% endif %},"img":{"Preto":{{ f_preto | image_url: width: 900 | json }},"Mapple Brown":{{ f_mapple | image_url: width: 900 | json }},"Off White":{{ f_off | image_url: width: 900 | json }}}}
+{%- liquid
+  assign tem_est = false
+  if p.options.size > 2
+    assign tem_est = true
+  endif
+-%}
+{"handle":{{ p.handle | json }},"titulo":{{ p.title | json }},"preco":{{ p.price }},"exclusiva":{% if p.tags contains 'exclusiva' %}true{% else %}false{% endif %},"ests":{% if tem_est %}{{ p.options_with_values[2].values | json }}{% else %}null{% endif %},"imgE":{% if tem_est %}{ {%- for cor in p.options_with_values[0].values -%}{%- case cor -%}{%- when 'Preto' -%}{%- assign ck = 'preta' -%}{%- when 'Mapple Brown' -%}{%- assign ck = 'mapple' -%}{%- else -%}{%- assign ck = 'off white' -%}{%- endcase -%}{{ cor | json }}:{ {%- for e in p.options_with_values[2].values -%}{%- assign ek = 'estampa ' | append: e | downcase -%}{%- assign url = '' -%}{%- for m in p.images -%}{%- assign a = m.alt | downcase -%}{%- if a contains ck and a contains ek -%}{%- assign url = m | image_url: width: 900 -%}{%- endif -%}{%- endfor -%}{{ e | json }}:{{ url | json }}{% unless forloop.last %},{% endunless %}{%- endfor -%} }{% unless forloop.last %},{% endunless %}{%- endfor -%} }{% else %}null{% endif %},"arte":{% if a_preto != '' %}{"Preto":{{ a_preto | json }},"Mapple Brown":{{ a_mapple | default: a_preto | json }},"Off White":{{ a_off | default: a_preto | json }}}{% else %}null{% endif %},"img":{"Preto":{{ f_preto | image_url: width: 900 | json }},"Mapple Brown":{{ f_mapple | image_url: width: 900 | json }},"Off White":{{ f_off | image_url: width: 900 | json }}}}
