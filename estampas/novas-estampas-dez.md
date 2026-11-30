@@ -30,4 +30,4 @@ Cadastradas na Shopify como rascunho em 30/11 (Andorinhas 24 variações, Bolhas
 **Surf** · Camiseta estampada · costas
 > O surfista dentro da onda dourada, com a calma de quem sabe esperar. Arte colorida nas costas, em três tamanhos.
 Variações: Cor × Tamanho × Estampa (Pequena, Média, Grande). Tags: camiseta, estampada, surf, praia, costas.
-Atenção: o arquivo enviado tem 1938 px de largura, ou seja, cerca de 150 dpi na estampa grande. Pedir a arte em resolução maior antes da produção.
+Arte em alta resolução recebida em 30/11 (3876 px, cerca de 300 dpi na estampa grande). Arquivos DTF refeitos.
