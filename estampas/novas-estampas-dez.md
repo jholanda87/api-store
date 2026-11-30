@@ -2,7 +2,7 @@
 
 | Código | Nome | Posição | Tamanhos | Tinta preta/mapple | Tinta off-white | Técnica sugerida | Preço |
 |---|---|---|---|---|---|---|---|
-| EST-10 | Andorinhas | Costas | 35 cm e 28 cm de altura | Linho #ECE7DE | Carvão #22201D | Silk 1 cor (traço garantido em 0,8 mm) | R$ 90 |
+| EST-10 | Andorinhas | Costas | 35 cm e 28 cm de altura | Arte DTF do Jorge: bege #A99D8D + #6F665A (preta), areia #C1A585 + #8E725E (mapple) | Marrom #514038 + #9C897A | DTF (arquivos em EST-10-andorinhas/dtf/) | R$ 90 |
 | EST-11 | Bolhas MODESTINO | Costas | 35 cm e 28 cm de altura | Linho (as letras) | Carvão (contorno e fundo, como o original) | Silk 1 cor | R$ 90 |
 | EST-12 | Modestino Club | Peito | 10 cm de altura | Linho | Mapple #5B3F30 | DTF (detalhe fino demais para silk em 10 cm) | R$ 90 |
 
