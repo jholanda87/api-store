@@ -23,3 +23,11 @@ Variações: Cor × Tamanho × Estampa (Média, Grande). Tags: camiseta, estampa
 Variações: Cor × Tamanho. Tags: camiseta, estampada, club, peito.
 
 Pendente: aprovação do Jorge → cadastro na Shopify como rascunho.
+
+## EST-13 Surf (adicionada em 30/11)
+| EST-13 | Surf | Costas | 32 × 10,8 cm (grande), 26 × 8,8 cm (média), 20 × 6,7 cm (pequena) | Arte colorida original | Arte colorida original | DTF (arquivos em EST-13-surf/dtf/) | R$ 90 |
+
+**Surf** · Camiseta estampada · costas
+> O surfista dentro da onda dourada, com a calma de quem sabe esperar. Arte colorida nas costas, em três tamanhos.
+Variações: Cor × Tamanho × Estampa (Pequena, Média, Grande). Tags: camiseta, estampada, surf, praia, costas.
+Atenção: o arquivo enviado tem 1938 px de largura, ou seja, cerca de 150 dpi na estampa grande. Pedir a arte em resolução maior antes da produção.
