@@ -16,6 +16,7 @@
   .m-galeria__lista li { position: relative; }
   .m-galeria__lista li:first-child { grid-column: auto; }
   .m-galeria__lista li.m-dest { grid-column: 1 / -1; }
+  .m-novo { margin: 0 0 4px; font-size: .68rem; letter-spacing: .18em; text-transform: uppercase; color: #5B3F30; font-weight: 600; }
   .m-galeria__tag { position: absolute; left: 8px; bottom: 8px; background: rgba(34,32,29,.78); color: #ECE7DE; font-size: 12px; padding: 4px 10px; border-radius: 999px; }
   @media (max-width: 859px) {
     .m-galeria__lista { grid-auto-columns: 88%; }
@@ -95,6 +96,7 @@
   </div>
 
   <div class="m-info">
+    {%- if product.tags contains 'lancamento' -%}<p class="m-novo">Lançamento</p>{%- endif -%}
     <h1>{{ product.title }}</h1>
     <p class="m-info__lead">{{ section.settings.lead }}</p>
     <p class="m-preco"><span data-preco>{{ inicial.price | money_without_trailing_zeros }}</span><small>Pix ou cartão</small></p>
