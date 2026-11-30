@@ -105,9 +105,9 @@
           <div class="m-tamarte" id="tam-arte" hidden>
             <p>Tamanho da arte nas costas</p>
             <div role="radiogroup" aria-label="Tamanho da arte">
-              <button type="button" data-cm="10" aria-pressed="true">10 cm</button>
-              <button type="button" data-cm="20" aria-pressed="false">20 cm</button>
-              <button type="button" data-cm="30" aria-pressed="false">30 cm</button>
+              <button type="button" data-cm="10" aria-pressed="true">Pequena<small>10 cm</small></button>
+              <button type="button" data-cm="20" aria-pressed="false">Média<small>20 cm</small></button>
+              <button type="button" data-cm="30" aria-pressed="false">Grande<small>30 cm</small></button>
             </div>
           </div>
           <div class="m-artes" id="artes-costas"></div>
@@ -236,7 +236,7 @@
         'Costas': st.costas ? st.costas.titulo : 'Sem arte',
         '_img_frente': imgF(), '_img_costas': imgC()
       };
-      if (seloDe(st.costas)) props['Tamanho da arte (costas)'] = st.cm + ' cm';
+      if (seloDe(st.costas)) props['Tamanho da arte (costas)'] = ({10:'Pequena',20:'Média',30:'Grande'})[st.cm] + ' (' + st.cm + ' cm)';
       const r = await fetch('/cart/add.js', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({items: [{id: v.id, quantity: 1, properties: props}]})});
       if (!r.ok) throw new Error();
       window.location.href = '/cart';
@@ -299,7 +299,8 @@
 .m-vista img.m-vista__selo[hidden]{display:none}
 .m-tamarte{margin:0 0 12px}.m-tamarte p{margin:0 0 6px;font-size:.85rem}
 .m-tamarte div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.m-tamarte button{min-height:44px;border:1px solid #6E675F;border-radius:8px;background:transparent;font:inherit;cursor:pointer}
+.m-tamarte button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:48px;border:1px solid #6E675F;border-radius:8px;background:transparent;font:inherit;cursor:pointer}
+.m-tamarte button small{font-size:.7rem;opacity:.75}
 .m-tamarte button[aria-pressed=true]{background:#22201D;color:#ECE7DE;border-color:#22201D}
 .m-vista figcaption{position:absolute;left:8px;top:8px;font-size:.75rem;background:#ECE7DE;padding:2px 8px;border-radius:999px}
 .m-etapa h2{font-size:1.2rem;margin:0 0 12px}
