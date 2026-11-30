@@ -3,7 +3,7 @@
 | Código | Nome | Posição | Tamanhos | Tinta preta/mapple | Tinta off-white | Técnica sugerida | Preço |
 |---|---|---|---|---|---|---|---|
 | EST-10 | Andorinhas | Costas | 35 cm e 28 cm de altura | Arte DTF do Jorge: bege #A99D8D + #6F665A (preta), areia #C1A585 + #8E725E (mapple) | Marrom #514038 + #9C897A | DTF (arquivos em EST-10-andorinhas/dtf/) | R$ 90 |
-| EST-11 | Bolhas MODESTINO | Costas | 35 cm e 28 cm de altura | Linho (as letras) | Carvão (contorno e fundo, como o original) | Silk 1 cor | R$ 90 |
+| EST-11 | Bolhas MODESTINO | Costas | 35 cm e 28 cm de altura | Linho #ECE7DE na preta, areia dourada #D8B878 na mapple | Mapple #5B3F30 | Silk 1 cor | R$ 90 |
 | EST-12 | Modestino Club | Peito | 10 cm de altura | Linho | Mapple #5B3F30 | DTF (detalhe fino demais para silk em 10 cm) | R$ 90 |
 
 Arquivos: `EST-NN/costas-350mm*.svg`, `costas-280mm*.svg`, `peito-100mm*.svg` (vetor, tamanho real). Mockups em `EST-NN/mockups/`. Folha: `folha-novas-estampas.jpg`.
@@ -22,7 +22,7 @@ Variações: Cor × Tamanho × Estampa (Média, Grande). Tags: camiseta, estampa
 > O brasão do clube: o falcão, as serpentes e o ano de fundação. Pequeno no peito, 10 cm.
 Variações: Cor × Tamanho. Tags: camiseta, estampada, club, peito.
 
-Pendente: aprovação do Jorge → cadastro na Shopify como rascunho.
+Cadastradas na Shopify como rascunho em 30/11 (Andorinhas 24 variações, Bolhas 24, Club 12, Surf 36 = 96).
 
 ## EST-13 Surf (adicionada em 30/11)
 | EST-13 | Surf | Costas | 32 × 10,8 cm (grande), 26 × 8,8 cm (média), 20 × 6,7 cm (pequena) | Arte colorida original | Arte colorida original | DTF (arquivos em EST-13-surf/dtf/) | R$ 90 |
