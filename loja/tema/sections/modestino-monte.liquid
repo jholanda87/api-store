@@ -37,6 +37,13 @@
       {%- endif -%}
     {%- endfor -%}
   ],
+  "selos": {
+    "selo-catedral-costas": {{ 'selo-recorte-catedral.png' | file_url | json }},
+    "selo-casarao": {{ 'selo-recorte-casarao.png' | file_url | json }},
+    "selo-ponte-dos-ingleses": {{ 'selo-recorte-ponte.png' | file_url | json }},
+    "selo-pickup-vermelha": {{ 'selo-recorte-pickup.png' | file_url | json }},
+    "selo-veleiro": {{ 'selo-recorte-veleiro.png' | file_url | json }}
+  },
   "costas": [
     {%- assign primeiro = true -%}
     {%- for p in collections.all.products -%}
@@ -73,7 +80,7 @@
     <div class="m-monte__grid">
       <div class="m-monte__vista" aria-live="polite">
         <figure class="m-vista" id="vista-frente"><img alt="" width="900" height="1125"><figcaption>Frente</figcaption><div class="m-zoom" aria-hidden="true"><img alt=""></div><button type="button" class="m-zoom__btn" data-zoom="frente" hidden>🔍 Ver arte ampliada</button></figure>
-        <figure class="m-vista" id="vista-costas" hidden><img alt="" width="900" height="1125"><figcaption>Costas</figcaption><div class="m-zoom" aria-hidden="true"><img alt=""></div><button type="button" class="m-zoom__btn" data-zoom="costas" hidden>🔍 Ver arte ampliada</button></figure>
+        <figure class="m-vista" id="vista-costas" hidden><img alt="" width="900" height="1125"><img class="m-vista__selo" alt="" hidden><figcaption>Costas</figcaption><div class="m-zoom" aria-hidden="true"><img alt=""></div><button type="button" class="m-zoom__btn" data-zoom="costas" hidden>🔍 Ver arte ampliada</button></figure>
       </div>
 
       <div class="m-monte__painel">
@@ -95,6 +102,14 @@
 
         <div class="m-etapa" data-etapa="3" hidden>
           <h2>3. Arte das costas</h2>
+          <div class="m-tamarte" id="tam-arte" hidden>
+            <p>Tamanho da arte nas costas</p>
+            <div role="radiogroup" aria-label="Tamanho da arte">
+              <button type="button" data-cm="10" aria-pressed="true">10 cm</button>
+              <button type="button" data-cm="20" aria-pressed="false">20 cm</button>
+              <button type="button" data-cm="30" aria-pressed="false">30 cm</button>
+            </div>
+          </div>
           <div class="m-artes" id="artes-costas"></div>
           <div class="m-navs"><button type="button" class="m-voltar" data-ir="2">← Frente</button><button type="button" class="m-btn m-btn--primario m-seguir" data-ir="4">Ver a minha →</button></div>
         </div>
@@ -126,7 +141,8 @@
   const $ = s => document.querySelector(s);
   const brl = v => v.toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
   const desc = n => n >= 3 ? 5 : n === 2 ? 3.75 : 0;
-  const st = {cor: 'Preto', frente: null, costas: null, etapa: 1};
+  const st = {cor: 'Preto', frente: null, costas: null, etapa: 1, cm: 10};
+  const seloDe = (it) => it && D.selos && D.selos[it.handle];
   const vf = $('#vista-frente'), vc = $('#vista-costas');
   let noCarrinho = 0;
   fetch('/cart.js').then(r => r.json()).then(c => { noCarrinho = c.items.filter(i => i.final_price < 9900).reduce((s, i) => s + i.quantity, 0); preco(); }).catch(() => {});
@@ -143,6 +159,12 @@
       fig.querySelector('.m-zoom img').src = a || '';
       fig.querySelector('.m-zoom__btn').hidden = !a;
     });
+    const sel = seloDe(st.costas), ov = vc.querySelector('.m-vista__selo');
+    $('#tam-arte').hidden = !sel;
+    if (sel && st.cm !== 10) {
+      vc.querySelector('img').src = D.lisa.costas[st.cor];
+      ov.src = sel; ov.style.height = (st.cm * 0.75) + '%'; ov.hidden = false;
+    } else { ov.hidden = true; }
     vf.hidden = st.etapa === 3; vc.hidden = st.etapa < 3;
     document.querySelector('.m-monte__vista').classList.toggle('m-monte__vista--dupla', st.etapa === 4);
   }
@@ -166,7 +188,7 @@
     document.querySelectorAll('.m-passos li').forEach(l => l.classList.toggle('feito', +l.dataset.p <= n));
     if (n === 2) lista('#artes-frente', D.frente, 'frente');
     if (n === 3) lista('#artes-costas', D.costas, 'costas');
-    if (n === 4) { $('#monte-resumo').textContent = `${st.cor} · frente: ${st.frente ? st.frente.titulo : 'lisa'} · costas: ${st.costas ? st.costas.titulo : 'sem arte'}`; preco(); }
+    if (n === 4) { $('#monte-resumo').textContent = `${st.cor} · frente: ${st.frente ? st.frente.titulo : 'lisa'} · costas: ${st.costas ? st.costas.titulo : 'sem arte'}${seloDe(st.costas) ? ' (' + st.cm + ' cm)' : ''}`; preco(); }
     vista();
     if (iniciou && window.innerWidth < 860) document.querySelector('.m-monte__grid').scrollIntoView({behavior: 'smooth'});
   }
@@ -196,6 +218,9 @@
     caixa.querySelector('p').textContent = it.titulo + ' · toque para fechar';
     caixa.hidden = false; document.body.style.overflow = 'hidden';
   }));
+  document.querySelectorAll('#tam-arte button').forEach((b) => b.addEventListener('click', () => {
+    st.cm = +b.dataset.cm; document.querySelectorAll('#tam-arte button').forEach((x) => x.setAttribute('aria-pressed', x === b)); vista();
+  }));
   document.querySelectorAll('[data-ir]').forEach(b => b.addEventListener('click', () => ir(+b.dataset.ir)));
 
   $('#monte-add').onclick = async () => {
@@ -211,6 +236,7 @@
         'Costas': st.costas ? st.costas.titulo : 'Sem arte',
         '_img_frente': imgF(), '_img_costas': imgC()
       };
+      if (seloDe(st.costas)) props['Tamanho da arte (costas)'] = st.cm + ' cm';
       const r = await fetch('/cart/add.js', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({items: [{id: v.id, quantity: 1, properties: props}]})});
       if (!r.ok) throw new Error();
       window.location.href = '/cart';
@@ -269,6 +295,12 @@
 .m-caixa img{max-width:100%;max-height:80vh;object-fit:contain;border-radius:6px}
 .m-caixa p{color:#ECE7DE;margin:12px 0 0;font-size:.9rem}
 .m-caixa__x{position:absolute;top:12px;right:12px;width:44px;height:44px;border:0;border-radius:50%;background:#ECE7DE;font-size:1.6rem;cursor:pointer}
+.m-vista__selo{position:absolute;left:37.4%;top:19.3%;width:auto;transform:translateX(-50%);pointer-events:none;aspect-ratio:auto!important}
+.m-vista__selo[hidden]{display:none}
+.m-tamarte{margin:0 0 12px}.m-tamarte p{margin:0 0 6px;font-size:.85rem}
+.m-tamarte div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.m-tamarte button{min-height:44px;border:1px solid #6E675F;border-radius:8px;background:transparent;font:inherit;cursor:pointer}
+.m-tamarte button[aria-pressed=true]{background:#22201D;color:#ECE7DE;border-color:#22201D}
 .m-vista figcaption{position:absolute;left:8px;top:8px;font-size:.75rem;background:#ECE7DE;padding:2px 8px;border-radius:999px}
 .m-etapa h2{font-size:1.2rem;margin:0 0 12px}
 .m-cores{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
