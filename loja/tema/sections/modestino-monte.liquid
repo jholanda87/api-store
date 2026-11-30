@@ -162,7 +162,7 @@
     [[vf, st.frente, 'frente'], [vc, st.costas, 'costas']].forEach(([fig, it]) => {
       const a = it && it.arte && it.arte[st.cor];
       fig.classList.toggle('m-vista--arte', !!a);
-      fig.querySelector('.m-zoom img').src = a || '';
+      const zi = fig.querySelector('.m-zoom img'); if (a) zi.src = a; else zi.removeAttribute('src');
       fig.querySelector('.m-zoom__btn').hidden = !a;
     });
     const sel = seloDe(st.costas), ov = vc.querySelector('.m-vista__selo');
