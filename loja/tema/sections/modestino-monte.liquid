@@ -206,9 +206,11 @@
       const p = await (await fetch(`/products/${handle}.js`)).json();
       const v = p.variants.find(x => x.options[0] === st.cor && x.options[1] === tam);
       if (!v) throw new Error();
-      const props = {};
-      if (st.costas && st.frente) props['Frente'] = st.frente.titulo;
-      if (!st.costas && st.frente) props['Costas'] = 'Sem arte';
+      const props = {
+        'Frente': st.frente ? st.frente.titulo : 'Lisa',
+        'Costas': st.costas ? st.costas.titulo : 'Sem arte',
+        '_img_frente': imgF(), '_img_costas': imgC()
+      };
       const r = await fetch('/cart/add.js', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({items: [{id: v.id, quantity: 1, properties: props}]})});
       if (!r.ok) throw new Error();
       window.location.href = '/cart';
