@@ -1,0 +1,542 @@
+{%- comment -%}
+  "Monte a sua": 1 modelo e cor → 2 frente → 3 costas → 4 resumo.
+  Cada modelo/cor tem a sua foto lisa; as artes novas (PNG transparente) são aplicadas por cima na posição e no tamanho escolhidos.
+  Variante achada pelo nome das opções (Modelo e cor / Modelo + Cor, Tamanho, Estampa, Posição da estampa).
+{%- endcomment -%}
+{%- liquid
+  assign basica = all_products['camiseta-basica-modestino']
+  assign lisa_preto = ''
+  assign lisa_mapple = ''
+  assign lisa_off = ''
+  for m in basica.media
+    assign alt = m.alt | downcase
+    if alt contains 'lisa, de frente'
+      if alt contains 'mapple'
+        assign lisa_mapple = m.preview_image | image_url: width: 900
+      elsif alt contains 'off white'
+        assign lisa_off = m.preview_image | image_url: width: 900
+      elsif alt contains 'preta'
+        assign lisa_preto = m.preview_image | image_url: width: 900
+      endif
+    endif
+  endfor
+  assign i_mod = 0
+  assign i_cor = 1
+  for o in basica.options_with_values
+    if o.name == 'Modelo'
+      assign i_mod = forloop.index0
+    elsif o.name == 'Cor'
+      assign i_cor = forloop.index0
+    endif
+  endfor
+-%}
+<script type="application/json" id="monte-dados">
+{
+  "modelos": {
+    {%- for modelo in basica.options_with_values[i_mod].values -%}
+      {{ modelo | json }}: [
+        {%- assign vistas = '' -%}{%- assign prim_c = true -%}
+        {%- for v in basica.variants -%}
+          {%- assign chave_v = '|' | append: v.options[i_cor] | append: '|' -%}
+          {%- if v.options[i_mod] == modelo -%}{%- unless vistas contains chave_v -%}
+            {%- assign vistas = vistas | append: chave_v -%}
+            {%- unless prim_c -%},{%- endunless -%}{%- assign prim_c = false -%}{{ v.options[i_cor] | json }}
+          {%- endunless -%}{%- endif -%}
+        {%- endfor -%}
+      ]{% unless forloop.last %},{% endunless %}
+    {%- endfor -%}
+  },
+  "lisaMC": {
+    "Tech Modal · Marinho": {{ 'lisa2-tech-modal-marinho.jpg' | file_url | json }},
+    "Tech Modal · Evergreen": {{ 'lisa2-tech-modal-evergreen.jpg' | file_url | json }},
+    "Oversized · Preto": {{ 'lisa2-oversized-preto.jpg' | file_url | json }},
+    "Oversized · Verde Jungle": {{ 'lisa2-oversized-verde-jungle.jpg' | file_url | json }}
+  },
+  "novas": {
+    "mdst-costura": {{ 'arte-mdst-costura.png' | file_url | json }},
+    "m-cursivo": {{ 'arte-m-cursivo.png' | file_url | json }},
+    "emblema-branco": {{ 'arte-emblema-branco.png' | file_url | json }},
+    "emblema-vermelho": {{ 'arte-emblema-vermelho.png' | file_url | json }},
+    "mdst-clube": {{ 'arte-mdst-clube.png' | file_url | json }},
+    "sol-e-lua": {{ 'arte-sol-e-lua.png' | file_url | json }},
+    "world-club": { "Marinho": {{ 'arte-world-club-marinho.png' | file_url | json }}, "Evergreen": {{ 'arte-world-club-evergreen.png' | file_url | json }}, "Preto": {{ 'arte-world-club-preto.png' | file_url | json }}, "Verde Jungle": {{ 'arte-world-club-verde-jungle.png' | file_url | json }} },
+    "ponte-dos-ingleses": { "frente": {{ 'arte-ponte-dos-ingleses-frente.png' | file_url | json }}, "costas": {{ 'arte-ponte-dos-ingleses-costas.png' | file_url | json }} }
+  },
+  "lisa": {
+    "frente": { "Preto": {{ lisa_preto | json }}, "Mapple Brown": {{ lisa_mapple | json }}, "Off White": {{ lisa_off | json }} },
+    "costas": { "Preto": {{ 'costas-lisa-preta.jpg' | file_url | json }}, "Mapple Brown": {{ 'costas-lisa-mapple.jpg' | file_url | json }}, "Off White": {{ 'costas-lisa-offwhite.jpg' | file_url | json }} }
+  },
+  "frente": [
+    {%- assign primeiro = true -%}
+    {%- assign passes = 'lancamento,destaque,resto' | split: ',' -%}
+    {%- for passe in passes -%}
+    {%- for p in collections.all.products -%}
+      {%- liquid
+        assign na_frente = false
+        if p.tags contains 'basico' and p.tags contains 'progressivo'
+          assign na_frente = true
+        endif
+        if p.tags contains 'estampada' and p.tags contains 'peito'
+          assign na_frente = true
+        endif
+        if p.options contains 'Posição da estampa'
+          assign na_frente = true
+        endif
+        if p.handle == 'camiseta-basica-modestino'
+          assign na_frente = false
+        endif
+        assign grupo = 'resto'
+        if p.tags contains 'destaque'
+          assign grupo = 'destaque'
+        endif
+        if p.tags contains 'lancamento'
+          assign grupo = 'lancamento'
+        endif
+        if grupo != passe
+          assign na_frente = false
+        endif
+      -%}
+      {%- if na_frente -%}
+        {%- unless primeiro -%},{%- endunless -%}{%- assign primeiro = false -%}
+        {%- render 'modestino-monte-item', p: p -%}
+      {%- endif -%}
+    {%- endfor -%}
+    {%- endfor -%}
+  ],
+  "selos": {
+    "selo-catedral-costas": {{ 'selo-recorte-catedral.png' | file_url | json }},
+    "selo-casarao": {{ 'selo-recorte-casarao.png' | file_url | json }},
+    "selo-ponte-dos-ingleses": {{ 'selo-recorte-ponte.png' | file_url | json }},
+    "selo-pickup-vermelha": {{ 'selo-recorte-pickup.png' | file_url | json }},
+    "selo-veleiro": {{ 'selo-recorte-veleiro.png' | file_url | json }}
+  },
+  "costas": [
+    {%- assign primeiro = true -%}
+    {%- for passe in passes -%}
+    {%- for p in collections.all.products -%}
+      {%- liquid
+        assign nas_costas = false
+        if p.tags contains 'estampada'
+          assign nas_costas = true
+        endif
+        if p.tags contains 'peito'
+          assign nas_costas = false
+        endif
+        assign grupo = 'resto'
+        if p.tags contains 'destaque'
+          assign grupo = 'destaque'
+        endif
+        if p.tags contains 'lancamento'
+          assign grupo = 'lancamento'
+        endif
+        if grupo != passe
+          assign nas_costas = false
+        endif
+      -%}
+      {%- if nas_costas -%}
+        {%- unless primeiro -%},{%- endunless -%}{%- assign primeiro = false -%}
+        {%- render 'modestino-monte-item', p: p -%}
+      {%- endif -%}
+    {%- endfor -%}
+    {%- endfor -%}
+  ]
+}
+</script>
+
+<section class="m-monte" id="monte">
+  <div class="m-monte__wrap">
+    <header class="m-mhero">
+      <h1 class="m-mhero__titulo">Monte a <em>sua</em> camiseta</h1>
+      <p class="m-mhero__sub">Escolha o modelo, a cor e as artes da frente e das costas.<br>Ou deixe lisa.</p>
+      <div class="m-mhero__fatos">
+        <p class="m-fato"><strong>+2.200</strong><span>combinações possíveis</span></p>
+        <p class="m-fato"><strong>7</strong><span>cores em 2 modelos</span></p>
+      </div>
+      <ol class="m-mhero__como" aria-label="Como funciona">
+        <li><strong>1</strong>Modelo: Tech Modal (ajustada) ou Oversized (ampla)</li>
+        <li><strong>2</strong>Cor: 5 na Tech Modal, 2 na Oversized</li>
+        <li><strong>3</strong>Arte: frente pequena ou peito; costas P, M ou G</li>
+      </ol>
+      <ul class="m-mhero__precos" aria-label="Preços">
+        <li><strong>R$ 80</strong> lisa</li>
+        <li><strong>R$ 90</strong> estampada</li>
+        <li><strong>R$ 99</strong> colorida e lançamento</li>
+      </ul>
+      <p class="m-mhero__nota">Feita sob encomenda: 5 dias para personalizar + 2 para despacho.</p>
+    </header>
+
+    <ol class="m-passos" aria-label="Etapas">
+      <li data-p="1">Modelo e cor</li><li data-p="2">Frente</li><li data-p="3">Costas</li><li data-p="4">Pronto</li>
+    </ol>
+
+    <div class="m-monte__grid">
+      <div class="m-monte__vista" aria-live="polite">
+        <figure class="m-vista" id="vista-frente"><img alt="" width="900" height="1125"><img class="m-vista__nova" alt="" hidden><span class="m-vista__inset" hidden><img alt=""><small>arte aplicada nesta cor</small></span><figcaption>Frente</figcaption><div class="m-zoom" aria-hidden="true"><img alt=""></div><button type="button" class="m-zoom__btn" data-zoom="frente" hidden>🔍 Ver arte ampliada</button></figure>
+        <figure class="m-vista" id="vista-costas" hidden><img alt="" width="900" height="1125"><img class="m-vista__selo" alt="" hidden><img class="m-vista__nova" alt="" hidden><span class="m-vista__inset" hidden><img alt=""><small>arte aplicada nesta cor</small></span><figcaption>Costas</figcaption><div class="m-zoom" aria-hidden="true"><img alt=""></div><button type="button" class="m-zoom__btn" data-zoom="costas" hidden>🔍 Ver arte ampliada</button></figure>
+      </div>
+
+      <div class="m-monte__painel">
+        <div class="m-etapa" data-etapa="1">
+          <h2>1. Escolha o modelo</h2>
+          <div class="m-modelos" role="radiogroup" aria-label="Modelo">
+            <button type="button" data-modelo="Tech Modal" aria-pressed="true">Tech Modal<small>ajustada</small></button>
+            <button type="button" data-modelo="Oversized" aria-pressed="false">Oversized<small>ampla</small></button>
+          </div>
+          <h2 class="m-sub2">Cor</h2>
+          <div class="m-cores" role="radiogroup" aria-label="Cor"></div>
+          <button type="button" class="m-btn m-btn--primario m-seguir" data-ir="2">Escolher a frente →</button>
+        </div>
+
+        <div class="m-etapa" data-etapa="2" hidden>
+          <h2>2. Arte da frente <small>(opcional)</small></h2>
+          <div class="m-tamarte" id="pos-frente" hidden>
+            <p>Onde vai a arte na frente</p>
+            <div role="radiogroup" aria-label="Posição na frente" style="grid-template-columns:1fr 1fr">
+              <button type="button" data-pf="Frente centro pequena" aria-pressed="true">Centro<small>pequena · 12 cm</small></button>
+              <button type="button" data-pf="Peito esquerdo" aria-pressed="false">Peito esquerdo<small>10 cm</small></button>
+            </div>
+          </div>
+          <div class="m-artes" id="artes-frente"></div>
+          <div class="m-navs"><button type="button" class="m-voltar" data-ir="1">← Modelo</button><button type="button" class="m-btn m-btn--primario m-seguir" data-ir="3">Escolher as costas →</button></div>
+        </div>
+
+        <div class="m-etapa" data-etapa="3" hidden>
+          <h2>3. Arte das costas</h2>
+          <div class="m-tamarte" id="tam-arte" hidden>
+            <p>Tamanho da arte nas costas</p>
+            <div role="radiogroup" aria-label="Tamanho da arte">
+              <button type="button" data-cm="10" aria-pressed="false">Pequena<small>10 cm</small></button>
+              <button type="button" data-cm="20" aria-pressed="true">Média<small>20 cm</small></button>
+              <button type="button" data-cm="30" aria-pressed="false">Grande<small>30 cm</small></button>
+            </div>
+            <p data-lados-titulo>Posição nas costas</p>
+            <div role="radiogroup" aria-label="Posição da arte" data-lados>
+              <button type="button" data-lado="esquerdo" aria-pressed="false">Esquerdo</button>
+              <button type="button" data-lado="centro" aria-pressed="true">Centro</button>
+              <button type="button" data-lado="direito" aria-pressed="false">Direito</button>
+            </div>
+          </div>
+          <div class="m-tamarte" id="est-arte" hidden><p>Tamanho da estampa</p><div role="radiogroup" aria-label="Tamanho da estampa" id="est-botoes"></div></div>
+          <div class="m-artes" id="artes-costas"></div>
+          <div class="m-navs"><button type="button" class="m-voltar" data-ir="2">← Frente</button><button type="button" class="m-btn m-btn--primario m-seguir" data-ir="4">Ver a minha →</button></div>
+        </div>
+
+        <div class="m-etapa" data-etapa="4" hidden>
+          <h2>Sua camiseta</h2>
+          <p id="monte-resumo" class="m-monte__resumo"></p>
+          <p id="monte-semtroca" class="m-semtroca" hidden><strong>⚠️ Peça personalizada não tem troca.</strong> Ela é feita só para você. Confira o modelo, a cor e o tamanho antes de finalizar.</p>
+          <fieldset class="m-tams"><legend>Tamanho</legend>
+            <label><input type="radio" name="tam" value="P"> P</label>
+            <label><input type="radio" name="tam" value="M" checked> M</label>
+            <label><input type="radio" name="tam" value="G"> G</label>
+            <label><input type="radio" name="tam" value="GG"> GG</label>
+          </fieldset>
+          <details class="m-monte__medidas"><summary>Tabela de medidas</summary>{% render 'modestino-medidas' %}</details>
+          <p id="monte-preco" class="m-preco"></p>
+          <p id="monte-nota" class="m-monte__nota"></p>
+          <button type="button" class="m-btn m-btn--primario" id="monte-add">Adicionar ao carrinho</button>
+          <p id="monte-erro" class="m-monte__erro" role="alert"></p>
+          <button type="button" class="m-voltar" data-ir="3">← Costas</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+(() => {
+  const D = JSON.parse(document.getElementById('monte-dados').textContent);
+  const $ = s => document.querySelector(s);
+  const brl = v => v.toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
+  const desc = n => n >= 3 ? 5 : n === 2 ? 3.75 : 0;
+  const TINTA = {'Preto': '#1d1c1a', 'Mapple Brown': '#5B3F30', 'Off White': '#ECE7DE', 'Marinho': '#1F2A44', 'Evergreen': '#2F4A3A', 'Verde Jungle': '#3E4A2F'};
+  const FOTO = ['Preto', 'Mapple Brown', 'Off White'];
+  const st = {modelo: 'Tech Modal', cor: 'Preto', frente: null, costas: null, etapa: 1, cm: 20, lado: 'centro', pf: 'Frente centro pequena'};
+  const K = () => FOTO.includes(st.cor) ? st.cor : 'Preto';
+  const mc = () => st.modelo + ' · ' + st.cor;
+  const temFoto = () => st.modelo === 'Tech Modal' && FOTO.includes(st.cor);
+  const serve = () => true;
+  const seloDe = (it) => it && D.selos && D.selos[it.handle];
+  const nova = (it, lado) => { const v = it && D.novas && D.novas[it.handle]; if (!v) return null; if (typeof v === 'string') return v; if (v.frente) return v[lado]; return v[st.cor] || v['Preto']; };
+  const velha = (it, lado) => (it && !nova(it, lado) && !seloDe(it) && !temFoto() && it.arte) ? it.arte['Preto'] : null;
+  const lisaF = () => D.lisaMC[mc()] || D.lisa.frente[K()];
+  const lisaC = () => D.lisaMC[mc()] || D.lisa.costas[K()];
+  const vf = $('#vista-frente'), vc = $('#vista-costas');
+  let noCarrinho = 0;
+  fetch('/cart.js').then(r => r.json()).then(c => { noCarrinho = c.items.filter(i => i.final_price < 9900).reduce((s, i) => s + i.quantity, 0); preco(); }).catch(() => {});
+
+  const imgF = () => (st.frente && !nova(st.frente, 'frente') && temFoto()) ? st.frente.img[st.cor] : lisaF();
+  const imgC = () => {
+    const c = st.costas;
+    if (!c || nova(c, 'costas') || seloDe(c) || !temFoto()) return lisaC();
+    return (c.ests && st.est && c.imgE && c.imgE[st.cor] && c.imgE[st.cor][st.est]) || c.img[st.cor];
+  };
+  const POSF = {'Frente centro pequena': {l: 50, t: 24, w: 22}, 'Peito esquerdo': {l: 62, t: 25, w: 12}};
+  const TAMC = {10: 16, 20: 28, 30: 40};
+  function pos(img, src, o) { img.src = src; img.style.left = o.l + '%'; img.style.top = o.t + '%'; img.style.width = o.w + '%'; img.hidden = false; }
+  function inset(fig, it) {
+    const box = fig.querySelector('.m-vista__inset');
+    const precisa = false;
+    box.hidden = !precisa;
+    if (precisa) box.querySelector('img').src = (it.arte && it.arte['Preto']) || it.img['Preto'];
+  }
+
+  function cores() {
+    const box = $('.m-cores'), lst = (D.modelos && D.modelos[st.modelo]) || FOTO;
+    if (!lst.includes(st.cor)) st.cor = lst[0];
+    box.innerHTML = lst.map(c => `<button type="button" data-cor="${c}" style="--c:${TINTA[c] || '#888'}" aria-pressed="${c === st.cor}">${c}</button>`).join('');
+    box.querySelectorAll('button').forEach(b => b.onclick = () => { st.cor = b.dataset.cor; box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); limpar(); vista(); });
+  }
+  function limpar() { if (st.frente && !serve(st.frente)) st.frente = null; if (st.costas && !serve(st.costas)) st.costas = null; }
+
+  function vista() {
+    vf.querySelector('img').src = imgF(); vf.querySelector('img').alt = 'Frente: ' + (st.frente ? st.frente.titulo : 'lisa') + ', ' + st.modelo + ' ' + st.cor;
+    vc.querySelector('img').src = imgC(); vc.querySelector('img').alt = 'Costas: ' + (st.costas ? st.costas.titulo : 'lisa') + ', ' + st.modelo + ' ' + st.cor;
+    [[vf, st.frente, 'frente'], [vc, st.costas, 'costas']].forEach(([fig, it, lado]) => {
+      const a = it && (nova(it, lado) || (it.arte && it.arte[K()]));
+      fig.classList.toggle('m-vista--arte', !!a);
+      const zi = fig.querySelector('.m-zoom img'); if (a) zi.src = a; else zi.removeAttribute('src');
+      fig.querySelector('.m-zoom__btn').hidden = !a;
+      inset(fig, it);
+    });
+    const nf = nova(st.frente, 'frente'), ovf = vf.querySelector('.m-vista__nova');
+    $('#pos-frente').hidden = !nf;
+    const vfa = velha(st.frente, 'frente');
+    if (nf) pos(ovf, nf, POSF[st.pf]); else if (vfa) pos(ovf, vfa, {l: 62, t: 24, w: 16}); else ovf.hidden = true;
+    ovf.classList.toggle('m-vista__nova--velha', !nf && !!vfa);
+    document.querySelectorAll('#pos-frente [data-pf]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pf === st.pf));
+
+    const ests = st.costas && st.costas.ests, eb = $('#est-botoes');
+    $('#est-arte').hidden = !ests;
+    if (ests) {
+      if (!st.est || !ests.includes(st.est)) st.est = ests.includes('Média') ? 'Média' : ests[0];
+      const ordem = ['Pequena', 'Média', 'Grande'], lst = ordem.filter((e) => ests.includes(e));
+      if (eb.dataset.h !== st.costas.handle) { eb.dataset.h = st.costas.handle; eb.innerHTML = lst.map((e) => `<button type="button" data-est="${e}">${e}</button>`).join(''); eb.style.gridTemplateColumns = `repeat(${lst.length},1fr)`;
+        eb.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { st.est = b.dataset.est; vista(); })); }
+      eb.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.est === st.est));
+      vc.querySelector('img').src = imgC();
+    }
+    const sel = seloDe(st.costas), nc = nova(st.costas, 'costas'), ov = vc.querySelector('.m-vista__selo'), ovn = vc.querySelector('.m-vista__nova');
+    $('#tam-arte').hidden = !(sel || nc);
+    const ladosVisiveis = !!sel && st.cm === 10;
+    document.querySelector('[data-lados]').hidden = document.querySelector('[data-lados-titulo]').hidden = !ladosVisiveis;
+    if (sel) {
+      ov.src = sel; ov.style.height = (st.cm * 0.75) + '%'; const lado = st.cm === 10 ? st.lado : 'centro'; ov.style.left = ({esquerdo: 37.4, centro: 50, direito: 62.6})[lado] + '%';
+      ov.hidden = false;
+    } else { ov.hidden = true; }
+    const vca = velha(st.costas, 'costas');
+    if (nc) pos(ovn, nc, {l: 50, t: 20, w: TAMC[st.cm]}); else if (vca) pos(ovn, vca, {l: 50, t: 18, w: ({'Pequena': 26, 'Média': 34, 'Grande': 42})[st.est] || 38}); else ovn.hidden = true;
+    ovn.classList.toggle('m-vista__nova--velha', !nc && !!vca);
+    vf.hidden = st.etapa === 3; vc.hidden = st.etapa < 3;
+    document.querySelector('.m-monte__vista').classList.toggle('m-monte__vista--dupla', st.etapa === 4);
+  }
+
+  function lista(alvo, itens, lado) {
+    const box = $(alvo); box.innerHTML = '';
+    const nada = {handle: '', titulo: lado === 'frente' ? 'Lisa' : 'Sem arte'};
+    [nada, ...itens.filter(serve)].forEach(it => {
+      const n = nova(it, lado);
+      const thumb = n || (it.arte ? it.arte[K()] : it.img ? it.img[K()] : (lado === 'frente' ? lisaF() : lisaC()));
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'm-arte m-arte--' + lado + (it.titulo.startsWith('Selo') ? ' m-arte--selo' : '');
+      b.setAttribute('aria-pressed', ((st[lado] && st[lado].handle) || '') === it.handle);
+      b.innerHTML = `<span class="m-arte__zoom${(it.arte || n || !it.handle) ? ' m-arte__zoom--inteira' : ''}"${n ? ` style="background:${TINTA[st.cor] || '#333'}"` : ''}><img src="${thumb}" alt="" loading="lazy"></span>${it.novo ? '<span class="m-arte__novo">Lançamento</span>' : ''}<span class="m-arte__nome">${it.titulo}</span>${it.preco ? `<span class="m-arte__preco">${brl(it.preco / 100)}</span>` : ''}`;
+      b.onclick = () => { st[lado] = it.handle ? it : null; box.querySelectorAll('.m-arte').forEach(x => x.setAttribute('aria-pressed', x === b)); vista(); };
+      box.appendChild(b);
+    });
+  }
+
+  const tamTxt = () => ({10: 'pequena', 20: 'média', 30: 'grande'})[st.cm];
+  var iniciou;
+  function ir(n) {
+    st.etapa = n;
+    document.querySelectorAll('.m-etapa').forEach(e => e.hidden = +e.dataset.etapa !== n);
+    document.querySelectorAll('.m-passos li').forEach(l => l.classList.toggle('feito', +l.dataset.p <= n));
+    if (n === 2) lista('#artes-frente', D.frente, 'frente');
+    if (n === 3) lista('#artes-costas', D.costas, 'costas');
+    if (n === 4) {
+      const f = st.frente ? st.frente.titulo + (nova(st.frente, 'frente') ? ' (' + (st.pf === 'Peito esquerdo' ? 'peito esquerdo' : 'centro, pequena') + ')' : '') : 'lisa';
+      const c = st.costas ? st.costas.titulo + (st.costas.ests ? ' (' + st.est + ')' : '') + ((seloDe(st.costas) || nova(st.costas, 'costas')) ? ' (' + tamTxt() + ', ' + st.cm + ' cm)' : '') : 'sem arte';
+      $('#monte-resumo').textContent = `${st.modelo} ${st.cor} · frente: ${f} · costas: ${c}`;
+      $('#monte-semtroca').hidden = !(st.frente || st.costas);
+      preco();
+    }
+    vista();
+    if (iniciou && window.innerWidth < 860) document.querySelector('.m-monte__grid').scrollIntoView({behavior: 'smooth'});
+  }
+
+  const principal = () => (st.frente && st.costas) ? (st.frente.preco > st.costas.preco ? st.frente : st.costas) : (st.costas || st.frente);
+  function preco() {
+    const out = $('#monte-preco'), nota = $('#monte-nota');
+    if (!st.frente && !st.costas) { out.textContent = brl(80); nota.textContent = 'Lisa, sem arte: é a nossa ' + st.modelo + ' básica.'; return; }
+    const pr = principal(), base = pr ? pr.preco / 100 : 80;
+    if (pr && pr.exclusiva) { out.textContent = brl(base); nota.textContent = 'Exclusiva: preço fixo, fora do desconto por quantidade.'; return; }
+    const n = noCarrinho + 1, d = desc(n);
+    out.textContent = brl(base - d);
+    nota.textContent = d ? `Com ${n} peças no carrinho, cada uma sai ${brl(d)} mais barata.` : 'Leve 2 ou mais e o desconto entra sozinho no carrinho.';
+  }
+
+  document.querySelectorAll('.m-modelos button').forEach(b => b.onclick = () => {
+    st.modelo = b.dataset.modelo; document.querySelectorAll('.m-modelos button').forEach(x => x.setAttribute('aria-pressed', x === b)); cores(); limpar(); vista();
+  });
+  document.querySelectorAll('#pos-frente [data-pf]').forEach(b => b.addEventListener('click', () => { st.pf = b.dataset.pf; vista(); }));
+  const caixa = document.createElement('div'); caixa.className = 'm-caixa'; caixa.hidden = true;
+  caixa.innerHTML = '<button type="button" class="m-caixa__x" aria-label="Fechar">×</button><img alt=""><p></p>';
+  document.body.appendChild(caixa);
+  const fechar = () => { caixa.hidden = true; document.body.style.overflow = ''; };
+  caixa.addEventListener('click', fechar);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fechar(); });
+  document.querySelectorAll('.m-zoom__btn').forEach((b) => b.addEventListener('click', () => {
+    const lado = b.dataset.zoom, it = st[lado]; if (!it) return;
+    const a = nova(it, lado) || (it.arte && it.arte[K()]); if (!a) return;
+    caixa.querySelector('img').src = a; caixa.querySelector('img').alt = 'Arte ' + it.titulo;
+    caixa.querySelector('p').textContent = it.titulo + ' · toque para fechar';
+    caixa.hidden = false; document.body.style.overflow = 'hidden';
+  }));
+  document.querySelectorAll('#tam-arte [data-lado]').forEach((b) => b.addEventListener('click', () => {
+    st.lado = b.dataset.lado; document.querySelectorAll('#tam-arte [data-lado]').forEach((x) => x.setAttribute('aria-pressed', x === b)); vista();
+  }));
+  document.querySelectorAll('#tam-arte [data-cm]').forEach((b) => b.addEventListener('click', () => {
+    st.cm = +b.dataset.cm; document.querySelectorAll('#tam-arte [data-cm]').forEach((x) => x.setAttribute('aria-pressed', x === b)); vista();
+  }));
+  document.querySelectorAll('[data-ir]').forEach(b => b.addEventListener('click', () => ir(+b.dataset.ir)));
+
+  $('#monte-add').onclick = async () => {
+    const erro = $('#monte-erro'); erro.textContent = '';
+    const tam = (document.querySelector('input[name="tam"]:checked') || {}).value;
+    const pr = principal();
+    const handle = pr ? pr.handle : 'camiseta-basica-modestino';
+    const posicao = pr && pr === st.costas ? 'Costas ' + tamTxt() : st.pf;
+    try {
+      const p = await (await fetch(`/products/${handle}.js`)).json();
+      const nomes = (p.options || []).map(o => typeof o === 'string' ? o : o.name);
+      const want = {'Modelo e cor': mc(), 'Modelo': st.modelo, 'Cor': st.cor, 'Tamanho': tam, 'Estampa': st.est || null, 'Posição da estampa': posicao};
+      const v = p.variants.find(x => nomes.every((nm, i) => want[nm] == null || x.options[i] === want[nm]));
+      if (!v) throw new Error();
+      const props = {
+        'Modelo': st.modelo + ' ' + st.cor,
+        'Frente': st.frente ? st.frente.titulo + (nova(st.frente, 'frente') ? ' (' + st.pf + ')' : '') : 'Lisa',
+        'Costas': st.costas ? st.costas.titulo : 'Sem arte',
+        '_img_frente': imgF(), '_img_costas': imgC()
+      };
+      if (st.frente || st.costas) props['Troca'] = 'Peça personalizada: sem troca';
+      if (st.costas && st.costas.ests) props['Tamanho da estampa (costas)'] = st.est;
+      if (seloDe(st.costas) || nova(st.costas, 'costas')) props['Tamanho da arte (costas)'] = ({10:'Pequena',20:'Média',30:'Grande'})[st.cm] + ' (' + st.cm + ' cm)';
+      if (seloDe(st.costas)) { const ld = st.cm === 10 ? st.lado : 'centro'; props['Posição da arte (costas)'] = ld[0].toUpperCase() + ld.slice(1); }
+      const r = await fetch('/cart/add.js', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({items: [{id: v.id, quantity: 1, properties: props}]})});
+      if (!r.ok) throw new Error();
+      window.location.href = '/cart';
+    } catch (_) { erro.textContent = 'Não deu para adicionar. Fala com a gente no WhatsApp.'; }
+  };
+  const qm = new URLSearchParams(location.search).get('modelo');
+  if (qm === 'oversized') { st.modelo = 'Oversized'; document.querySelectorAll('.m-modelos button').forEach(x => x.setAttribute('aria-pressed', x.dataset.modelo === 'Oversized')); }
+  cores();
+  iniciou = false; ir(1); iniciou = true;
+})();
+</script>
+
+{% stylesheet %}
+.m-mhero__sub,.m-mhero__nota{text-wrap:balance}
+.m-mhero__como{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:6px;text-align:left}
+.m-mhero__como li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;background:#E4DDD0;font-size:.92rem}
+.m-mhero__como strong{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#22201D;color:#ECE7DE;font-size:.85rem}
+.m-semtroca{margin:0 0 12px;padding:12px 14px;border-radius:10px;background:#F3E3C7;border:1px solid #C9A46A;font-size:.9rem;line-height:1.4}
+.m-vista img.m-vista__nova{position:absolute;height:auto!important;aspect-ratio:auto!important;object-fit:contain!important;transform:translateX(-50%);pointer-events:none;filter:drop-shadow(0 1px 1px rgb(0 0 0 / .25))}
+.m-vista img.m-vista__nova[hidden]{display:none}
+.m-vista img.m-vista__nova--velha{mix-blend-mode:lighten;filter:none}
+.m-vista__inset{position:absolute;right:8px;top:8px;width:30%;padding:4px;border-radius:8px;background:#ECE7DE;display:grid;gap:2px;text-align:center;box-shadow:0 2px 6px rgb(0 0 0 / .2)}
+.m-vista__inset[hidden]{display:none}
+.m-vista__inset img{width:100%!important;height:auto!important;aspect-ratio:1!important;object-fit:contain!important;border-radius:6px;background:#1d1c1a}
+.m-vista__inset small{font-size:.6rem;line-height:1.1;color:#6E675F}
+.m-cores{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.m-modelos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.m-modelos button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:56px;border:1px solid #6E675F;border-radius:10px;background:transparent;font:inherit;font-weight:600;cursor:pointer}
+.m-modelos button small{font-weight:400;font-size:.72rem;opacity:.75}
+.m-modelos button[aria-pressed=true]{background:#22201D;color:#ECE7DE;border-color:#22201D}
+.m-etapa h2.m-sub2{font-size:1rem!important;margin:0 0 8px}
+.m-monte__painel,.m-monte__grid>*{min-width:0}
+.m-cores button,.m-monte .m-seguir,#monte-add{box-sizing:border-box;max-width:100%}
+.m-cores button{justify-content:center;padding:0 6px!important;white-space:nowrap;min-width:0;font-size:.85rem!important;gap:6px!important}
+.m-cores button::before{flex:none}
+.m-monte .m-seguir,#monte-add{width:100%;justify-content:center;text-align:center}
+.m-navs .m-seguir{width:auto;flex:1}
+.m-etapa h2{text-align:center}
+.m-duvidas__contatos{display:grid;gap:10px}
+.m-duvidas__contatos{max-width:none!important;width:100%}
+.m-duvidas__contatos .m-btn{width:100%;max-width:none!important;box-sizing:border-box;justify-content:center}
+@media(max-width:859px){.m-duvidas h2,.m-duvidas .m-muted{text-align:center;text-wrap:balance}}
+
+.m-mhero{background:none;color:#22201D;padding:0;text-align:center;margin:0 auto 20px;max-width:720px}
+.m-mhero__titulo{font-size:clamp(2.2rem,8vw,3.6rem);line-height:1.05;margin:0}
+.m-mhero__sub{font-size:1.15rem;margin:10px 0 18px;color:#22201D}
+.m-mhero__fatos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+.m-fato{margin:0;padding:14px 8px;border-radius:12px;background:#22201D;color:#ECE7DE;display:grid;gap:2px}
+.m-fato strong{font-size:clamp(1.8rem,7vw,2.6rem);line-height:1;font-weight:700}
+.m-fato span{font-size:.9rem;color:#CBBFAE}
+.m-mhero__precos{list-style:none;padding:0;margin:0 0 10px;display:flex;justify-content:center;flex-wrap:wrap;gap:6px 16px;font-size:.95rem}
+.m-mhero__precos strong{font-size:1.15rem}
+.m-mhero__nota{font-size:.78rem;color:#6E675F;margin:0}
+.m-etapa h2{font-size:1.45rem!important}
+.m-passos li{font-size:.95rem!important}
+
+.m-monte__wrap{max-width:1100px;margin:0 auto;padding:32px 16px 48px}
+.m-monte__titulo{margin:0}
+.m-passos{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;list-style:none;padding:0;margin:16px 0}
+.m-passos li{text-align:center;font-size:.8rem;padding:6px 0;border-bottom:3px solid #CBBFAE;color:#6E675F}
+.m-passos li.feito{border-color:#5B3F30;color:#22201D;font-weight:600}
+.m-monte__grid{display:grid;gap:20px}
+@media(min-width:860px){.m-monte__grid{grid-template-columns:1fr 1fr;align-items:start}.m-monte__vista{position:sticky;top:90px}}
+.m-monte__vista{display:grid;gap:8px}
+.m-monte__vista--dupla{grid-template-columns:1fr 1fr}
+.m-vista{margin:0;position:relative;background:#E4DDD0;border-radius:8px;overflow:hidden}
+.m-vista img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover}
+.m-zoom{position:absolute;inset:0;background:#ECE7DE;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.m-zoom img{max-width:92%;max-height:92%;width:auto;aspect-ratio:auto!important;object-fit:contain}
+@media(hover:hover){.m-vista--arte:hover .m-zoom{opacity:1}.m-vista--arte{cursor:zoom-in}}
+.m-zoom__btn{position:absolute;right:8px;bottom:8px;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:#22201D;color:#ECE7DE;font:inherit;font-size:.85rem;cursor:pointer}
+@media(hover:hover){.m-zoom__btn{display:none}}
+.m-caixa{position:fixed;inset:0;z-index:1000;background:rgba(34,32,29,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
+.m-caixa[hidden]{display:none}
+.m-caixa img{max-width:100%;max-height:80vh;object-fit:contain;border-radius:6px}
+.m-caixa p{color:#ECE7DE;margin:12px 0 0;font-size:.9rem}
+.m-caixa__x{position:absolute;top:12px;right:12px;width:44px;height:44px;border:0;border-radius:50%;background:#ECE7DE;font-size:1.6rem;cursor:pointer}
+.m-vista img.m-vista__selo{position:absolute;left:37.4%;top:19.3%;width:auto!important;max-width:none;object-fit:contain!important;transform:translateX(-50%);pointer-events:none;aspect-ratio:auto!important;display:block}
+.m-vista img.m-vista__selo[hidden]{display:none}
+.m-tamarte{margin:0 0 12px}.m-tamarte p{margin:0 0 6px;font-size:.85rem}
+.m-tamarte div+p{margin-top:10px}
+.m-tamarte [hidden]{display:none!important}
+.m-tamarte div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.m-tamarte button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:48px;border:1px solid #6E675F;border-radius:8px;background:transparent;font:inherit;cursor:pointer}
+.m-tamarte button small{font-size:.7rem;opacity:.75}
+.m-tamarte button[aria-pressed=true]{background:#22201D;color:#ECE7DE;border-color:#22201D}
+.m-vista figcaption{position:absolute;left:8px;top:8px;font-size:.75rem;background:#ECE7DE;padding:2px 8px;border-radius:999px}
+.m-etapa h2{font-size:1.2rem;margin:0 0 12px}
+.m-cores{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.m-cores button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid #CBBFAE;border-radius:999px;background:transparent;cursor:pointer;font:inherit}
+.m-cores button::before{content:"";width:20px;height:20px;border-radius:50%;background:var(--c);border:1px solid #6E675F}
+.m-cores button[aria-pressed=true]{outline:2px solid #22201D}
+.m-artes{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-bottom:16px}
+.m-arte{display:grid;gap:4px;padding:6px;border:1px solid #CBBFAE;border-radius:8px;background:#E4DDD0;cursor:pointer;font:inherit;text-align:center}
+.m-arte[aria-pressed=true]{outline:2px solid #22201D;background:#ECE7DE}
+.m-arte__zoom{display:block;aspect-ratio:1;overflow:hidden;border-radius:6px}
+.m-arte__zoom img{width:100%;height:100%;object-fit:cover}
+.m-arte--costas .m-arte__zoom img{transform:scale(2.3);transform-origin:50% 31%}
+.m-arte--frente .m-arte__zoom img{transform:scale(4);transform-origin:57% 19%}
+.m-arte--costas.m-arte--selo .m-arte__zoom img{transform:scale(4);transform-origin:33% 6%}
+.m-arte--frente.m-arte--selo .m-arte__zoom img{transform:scale(5);transform-origin:66% 15%}
+.m-arte__zoom--inteira img{transform:none!important;object-fit:contain!important;padding:4px;box-sizing:border-box}
+.m-arte__novo{font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:#5B3F30;font-weight:600}
+.m-arte__nome{font-size:.75rem;line-height:1.2}
+.m-arte__preco,.m-preco{font-family:var(--font-mono,monospace);font-size:.75rem}
+.m-monte__painel .m-preco{font-size:1.5rem;margin:12px 0 4px}
+.m-navs{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.m-voltar{background:none;border:0;padding:12px 0;cursor:pointer;font:inherit;text-decoration:underline}
+.m-tams{border:0;padding:0;margin:12px 0}
+.m-tams label{display:inline-flex;gap:6px;align-items:center;min-height:44px;padding:0 14px;border:1px solid #6E675F;border-radius:4px;margin:0 6px 6px 0;cursor:pointer}
+.m-monte__medidas{margin:0 0 12px}.m-monte__medidas summary{cursor:pointer;text-decoration:underline;padding:8px 0}
+.m-faq__resp table{width:100%;border-collapse:collapse;margin:8px 0}.m-faq__resp th,.m-faq__resp td{padding:8px 4px;text-align:center;border-bottom:1px solid #CBBFAE}.m-faq__resp thead th{font-size:.75rem;color:#6E675F;border-bottom:2px solid #22201D}
+.m-monte__erro{color:#9B2C22}
+{% endstylesheet %}
+
+{% schema %}
+{ "name": "Monte a sua", "settings": [] }
+{% endschema %}
