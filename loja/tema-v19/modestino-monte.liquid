@@ -47,10 +47,10 @@
     {%- endfor -%}
   },
   "lisaMC": {
-    "Tech Modal · Marinho": {{ 'lisa2-tech-modal-marinho.jpg' | file_url | json }},
-    "Tech Modal · Evergreen": {{ 'lisa2-tech-modal-evergreen.jpg' | file_url | json }},
-    "Oversized · Preto": {{ 'lisa2-oversized-preto.jpg' | file_url | json }},
-    "Oversized · Verde Jungle": {{ 'lisa2-oversized-verde-jungle.jpg' | file_url | json }}
+    "Tech Modal · Marinho": {{ 'lisa3-tech-modal-marinho.jpg' | file_url | json }},
+    "Tech Modal · Evergreen": {{ 'lisa3-tech-modal-evergreen.jpg' | file_url | json }},
+    "Oversized · Preto": {{ 'lisa3-oversized-preto.jpg' | file_url | json }},
+    "Oversized · Verde Jungle": {{ 'lisa3-oversized-verde-jungle.jpg' | file_url | json }}
   },
   "novas": {
     "mdst-costura": {{ 'arte-mdst-costura.png' | file_url | json }},
@@ -263,7 +263,7 @@
   const serve = () => true;
   const seloDe = (it) => it && D.selos && D.selos[it.handle];
   const nova = (it, lado) => { const v = it && D.novas && D.novas[it.handle]; if (!v) return null; if (typeof v === 'string') return v; if (v.frente) return v[lado]; return v[st.cor] || v['Preto']; };
-  const velha = (it, lado) => (it && !nova(it, lado) && !seloDe(it) && !temFoto() && it.arte) ? it.arte['Preto'] : null;
+  const velha = (it, lado) => (it && !nova(it, lado) && !seloDe(it) && !temFoto() && it.arte && it.handle !== 'selo-modestino-peito') ? it.arte['Preto'] : null;
   const lisaF = () => D.lisaMC[mc()] || D.lisa.frente[K()];
   const lisaC = () => D.lisaMC[mc()] || D.lisa.costas[K()];
   const vf = $('#vista-frente'), vc = $('#vista-costas');
@@ -276,8 +276,8 @@
     if (!c || nova(c, 'costas') || seloDe(c) || !temFoto()) return lisaC();
     return (c.ests && st.est && c.imgE && c.imgE[st.cor] && c.imgE[st.cor][st.est]) || c.img[st.cor];
   };
-  const POSF = {'Peito esquerdo': {l: 62, t: 25, w: 12}, 'Frente centro pequena': {l: 50, t: 24, w: 12}};
-  const TAMC = {10: 16, 20: 28, 30: 40};
+  const POSF = {'Peito esquerdo': {l: 60, t: 18, w: 10}, 'Frente centro pequena': {l: 50, t: 18, w: 10}};
+  const TAMC = {10: 10, 20: 21, 30: 31};
   function pos(img, src, o) { img.src = src; img.style.left = o.l + '%'; img.style.top = o.t + '%'; img.style.width = o.w + '%'; img.hidden = false; }
   function inset(fig, it) {
     const box = fig.querySelector('.m-vista__inset');
@@ -309,7 +309,7 @@
     $('#pos-frente').hidden = !nf || ponte;
     const vfa = velha(st.frente, 'frente');
     const sfa = !temFoto() && seloDe(st.frente);
-    if (nf) pos(ovf, nf, ponte ? {l: 50, t: 19, w: 24} : POSF[st.pf]); else if (sfa) pos(ovf, sfa, {l: 62, t: 23, w: 11}); else if (vfa) pos(ovf, vfa, {l: 62, t: 24, w: 16}); else ovf.hidden = true;
+    if (nf) pos(ovf, nf, ponte ? {l: 50, t: 20, w: 18.5} : POSF[st.pf]); else if (sfa) pos(ovf, sfa, {l: 60, t: 18, w: 10}); else if (vfa) pos(ovf, vfa, {l: 60, t: 18, w: 10}); else ovf.hidden = true;
     ovf.classList.toggle('m-vista__nova--velha', !nf && !!vfa);
     document.querySelectorAll('#pos-frente [data-pf]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pf === st.pf));
 
@@ -332,7 +332,7 @@
       ov.hidden = false;
     } else { ov.hidden = true; }
     const vca = velha(st.costas, 'costas');
-    if (nc) pos(ovn, nc, {l: 50, t: 20, w: TAMC[st.cm]}); else if (vca) pos(ovn, vca, {l: 50, t: 18, w: ({'Pequena': 26, 'Média': 34, 'Grande': 42})[st.est] || 38}); else ovn.hidden = true;
+    if (nc) pos(ovn, nc, {l: 50, t: 17, w: TAMC[st.cm]}); else if (vca) pos(ovn, vca, {l: 50, t: 17, w: ({'Pequena': 16, 'Média': 24, 'Grande': 31})[st.est] || 28}); else ovn.hidden = true;
     ovn.classList.toggle('m-vista__nova--velha', !nc && !!vca);
     vf.hidden = st.etapa === 3; vc.hidden = st.etapa < 3;
     document.querySelector('.m-monte__vista').classList.toggle('m-monte__vista--dupla', st.etapa === 4);
