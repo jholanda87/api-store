@@ -47,10 +47,10 @@
     {%- endfor -%}
   },
   "lisaMC": {
-    "Tech Modal · Marinho": {{ 'lisa3-tech-modal-marinho.jpg' | file_url | json }},
-    "Tech Modal · Evergreen": {{ 'lisa3-tech-modal-evergreen.jpg' | file_url | json }},
-    "Oversized · Preto": {{ 'lisa3-oversized-preto.jpg' | file_url | json }},
-    "Oversized · Verde Jungle": {{ 'lisa3-oversized-verde-jungle.jpg' | file_url | json }}
+    "Tech Modal · Marinho": { "f": {{ 'base-tech-modal-marinho-frente.jpg' | file_url | json }}, "c": {{ 'base-tech-modal-marinho-costas.jpg' | file_url | json }} },
+    "Tech Modal · Evergreen": { "f": {{ 'base-tech-modal-evergreen-frente.jpg' | file_url | json }}, "c": {{ 'base-tech-modal-evergreen-costas.jpg' | file_url | json }} },
+    "Oversized · Preto": { "f": {{ 'base-oversized-preto-frente.jpg' | file_url | json }}, "c": {{ 'base-oversized-preto-costas.jpg' | file_url | json }} },
+    "Oversized · Verde Jungle": { "f": {{ 'base-oversized-verde-jungle-frente.jpg' | file_url | json }}, "c": {{ 'base-oversized-verde-jungle-costas.jpg' | file_url | json }} }
   },
   "novas": {
     "mdst-costura": {{ 'arte-mdst-costura.png' | file_url | json }},
@@ -264,8 +264,14 @@
   const seloDe = (it) => it && D.selos && D.selos[it.handle];
   const nova = (it, lado) => { const v = it && D.novas && D.novas[it.handle]; if (!v) return null; if (typeof v === 'string') return v; if (v.frente) return v[lado]; return v[st.cor] || v['Preto']; };
   const velha = (it, lado) => (it && !nova(it, lado) && !seloDe(it) && !temFoto() && it.arte && it.handle !== 'selo-modestino-peito') ? it.arte['Preto'] : null;
-  const lisaF = () => D.lisaMC[mc()] || D.lisa.frente[K()];
-  const lisaC = () => D.lisaMC[mc()] || D.lisa.costas[K()];
+  const lisaF = () => (D.lisaMC[mc()] || {}).f || D.lisa.frente[K()];
+  const lisaC = () => (D.lisaMC[mc()] || {}).c || D.lisa.costas[K()];
+  // padrão Modestino em cm, convertido pela medida de cada camiseta base: [topo da gola %, 1 cm em % da largura, 1 cm em % da altura]
+  const MED = {'Tech Modal · Marinho': {f: [5.24, 1.0, 0.8], c: [5.24, 1.01, 0.808]}, 'Tech Modal · Evergreen': {f: [6.84, 1.004, 0.803], c: [7.38, 0.979, 0.784]}, 'Oversized · Preto': {f: [10.04, 0.91, 0.728], c: [10.04, 0.904, 0.723]}, 'Oversized · Verde Jungle': {f: [7.82, 0.927, 0.742], c: [7.64, 0.933, 0.746]}};
+  const med = (lado) => (MED[mc()] || MED['Tech Modal · Marinho'])[lado];
+  const FRENTE_TOPO = 19, COSTAS_TOPO = 13, PEITO_X = 10;
+  const geoF = (cm, peito) => { const [y0, x, y] = med('f'); return {l: 50 + (peito ? PEITO_X * x : 0), t: y0 + FRENTE_TOPO * y, w: cm * x}; };
+  const geoC = (cm) => { const [y0, x, y] = med('c'); return {l: 50, t: y0 + COSTAS_TOPO * y, w: cm * x}; };
   const vf = $('#vista-frente'), vc = $('#vista-costas');
   let noCarrinho = 0;
   fetch('/cart.js').then(r => r.json()).then(c => { noCarrinho = c.items.filter(i => i.final_price < 9900).reduce((s, i) => s + i.quantity, 0); preco(); }).catch(() => {});
@@ -309,7 +315,7 @@
     $('#pos-frente').hidden = !nf || ponte;
     const vfa = velha(st.frente, 'frente');
     const sfa = !temFoto() && seloDe(st.frente);
-    if (nf) pos(ovf, nf, ponte ? {l: 50, t: 20, w: 18.5} : POSF[st.pf]); else if (sfa) pos(ovf, sfa, {l: 60, t: 18, w: 10}); else if (vfa) pos(ovf, vfa, {l: 60, t: 18, w: 10}); else ovf.hidden = true;
+    if (nf) pos(ovf, nf, ponte ? geoF(18, false) : geoF(10, st.pf === 'Peito esquerdo')); else if (sfa) pos(ovf, sfa, geoF(10, true)); else if (vfa) pos(ovf, vfa, geoF(10, true)); else ovf.hidden = true;
     ovf.classList.toggle('m-vista__nova--velha', !nf && !!vfa);
     document.querySelectorAll('#pos-frente [data-pf]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pf === st.pf));
 
@@ -332,7 +338,7 @@
       ov.hidden = false;
     } else { ov.hidden = true; }
     const vca = velha(st.costas, 'costas');
-    if (nc) pos(ovn, nc, {l: 50, t: 17, w: TAMC[st.cm]}); else if (vca) pos(ovn, vca, {l: 50, t: 17, w: ({'Pequena': 16, 'Média': 24, 'Grande': 31})[st.est] || 28}); else ovn.hidden = true;
+    if (nc) pos(ovn, nc, geoC(st.cm)); else if (vca) pos(ovn, vca, geoC(({'Pequena': 10, 'Média': 20, 'Grande': 30})[st.est] || 20)); else ovn.hidden = true;
     ovn.classList.toggle('m-vista__nova--velha', !nc && !!vca);
     vf.hidden = st.etapa === 3; vc.hidden = st.etapa < 3;
     document.querySelector('.m-monte__vista').classList.toggle('m-monte__vista--dupla', st.etapa === 4);
