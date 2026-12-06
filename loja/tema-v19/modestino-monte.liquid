@@ -20,6 +20,13 @@
       endif
     endif
   endfor
+  assign selo_nome = ''
+  for m in all_products['selo-modestino-peito'].media
+    assign alt = m.alt | downcase
+    if alt contains 'detalhe, camiseta preta'
+      assign selo_nome = m.preview_image | image_url: width: 900
+    endif
+  endfor
   assign i_mod = 0
   assign i_cor = 1
   for o in basica.options_with_values
@@ -142,7 +149,8 @@
     "selo-casarao-peito": {{ 'selo-recorte-casarao.png' | file_url | json }},
     "selo-ponte-dos-ingleses-peito": {{ 'selo-recorte-ponte.png' | file_url | json }},
     "selo-pickup-vermelha-peito": {{ 'selo-recorte-pickup.png' | file_url | json }},
-    "selo-veleiro-peito": {{ 'selo-recorte-veleiro.png' | file_url | json }}
+    "selo-veleiro-peito": {{ 'selo-recorte-veleiro.png' | file_url | json }},
+    "selo-modestino-peito": {{ selo_nome | json }}
   },
   "costas": [
     {%- assign primeiro = true -%}
@@ -153,7 +161,7 @@
         if p.tags contains 'estampada'
           assign nas_costas = true
         endif
-        if p.tags contains 'peito'
+        if p.tags contains 'peito' or p.tags contains 'selo' or p.title contains 'Selo'
           assign nas_costas = false
         endif
         assign grupo = 'resto'
@@ -284,7 +292,7 @@
   const mc = () => st.modelo + ' · ' + st.cor;
   const temFoto = () => st.modelo === 'Tech Modal' && FOTO.includes(st.cor);
   const serve = () => true;
-  const seloDe = (it) => it && D.selos && D.selos[it.handle];
+  const seloDe = (it) => it && D.selos && D.selos[it.handle] && !(it.handle === 'selo-modestino-peito' && st.cor === 'Off White' && temFoto()) ? D.selos[it.handle] : null;
   const nova = (it, lado) => { const v = it && D.novas && D.novas[it.handle]; if (!v) return null; if (typeof v === 'string') return v; if (v.frente) return v[lado]; return v[st.cor] || v['Preto']; };
   const velha = (it, lado) => (it && !nova(it, lado) && !seloDe(it) && !temFoto() && D.velhas[it.handle]) ? D.velhas[it.handle] : null;
   const VEL = {"andorinhas": ["c", 23.5], "bolhas-modestino": ["c", 25.2], "caju-colorido": ["c", 29.5], "caju": ["c", 29.7], "camiseta-cavalheiro-rosto": ["f", 4.4], "camiseta-nome-modestino": ["f", 7], "carcara-em-voo": ["c", 32], "carcara-na-estaca": ["c", 27.3], "carcara-no-chao-rachado": ["c", 32], "carcara-no-galho": ["c", 25.7], "carnauba-a-folha": ["c", 26.1], "carnauba-folha-e-lua": ["c", 24.1], "carnauba-o-broto": ["c", 23.3], "carnauba-tres-folhas": ["c", 25.8], "cavalheiro-colorido": ["c", 12.5], "garca-na-lagoa": ["c", 28.7], "garca-tres-garcas": ["c", 32], "garca-voando": ["c", 32], "happy-hour": ["c", 20.1], "jangada-com-o-sol": ["c", 32], "jangada-lua-e-estrelas": ["c", 32], "jangada-rumo-ao-sol": ["c", 32], "modestino-club": ["f", 10], "surf": ["c", 26]};
@@ -301,7 +309,7 @@
   let noCarrinho = 0;
   fetch('/cart.js').then(r => r.json()).then(c => { noCarrinho = c.items.filter(i => i.final_price <= 8900).reduce((s, i) => s + i.quantity, 0); preco(); }).catch(() => {});
 
-  const imgF = () => (st.frente && !nova(st.frente, 'frente') && temFoto()) ? st.frente.img[st.cor] : lisaF();
+  const imgF = () => (st.frente && !nova(st.frente, 'frente') && !seloDe(st.frente) && temFoto()) ? st.frente.img[st.cor] : lisaF();
   const imgC = () => {
     const c = st.costas;
     if (!c || nova(c, 'costas') || seloDe(c) || !temFoto()) return lisaC();
@@ -340,9 +348,9 @@
     const ponte = !!(st.frente && st.frente.handle === 'ponte-dos-ingleses');
     $('#pos-frente').hidden = !nf || ponte;
     const vfa = velha(st.frente, 'frente');
-    const sfa = !temFoto() && seloDe(st.frente);
-    if (nf) pos(ovf, nf, ponte ? geoF(18, false) : geoF(10, st.pf === 'Peito esquerdo')); else if (sfa) pos(ovf, sfa, geoF(10, true)); else if (vfa) pos(ovf, vfa, geoF(velCm(st.frente), true)); else ovf.hidden = true;
-    ovf.classList.remove('m-vista__nova--velha');
+    const sfa = seloDe(st.frente);
+    if (nf) pos(ovf, nf, ponte ? geoF(18, false) : geoF(10, st.pf === 'Peito esquerdo')); else if (sfa) pos(ovf, sfa, geoF(8, true)); else if (vfa) pos(ovf, vfa, geoF(velCm(st.frente), true)); else ovf.hidden = true;
+    ovf.classList.toggle('m-vista__nova--velha', !!(st.frente && st.frente.handle === 'selo-modestino-peito'));
     document.querySelectorAll('#pos-frente [data-pf]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pf === st.pf));
 
     const ests = st.costas && st.costas.ests, eb = $('#est-botoes');
