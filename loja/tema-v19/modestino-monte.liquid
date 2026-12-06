@@ -108,7 +108,12 @@
     "selo-casarao": {{ 'selo-recorte-casarao.png' | file_url | json }},
     "selo-ponte-dos-ingleses": {{ 'selo-recorte-ponte.png' | file_url | json }},
     "selo-pickup-vermelha": {{ 'selo-recorte-pickup.png' | file_url | json }},
-    "selo-veleiro": {{ 'selo-recorte-veleiro.png' | file_url | json }}
+    "selo-veleiro": {{ 'selo-recorte-veleiro.png' | file_url | json }},
+    "selo-catedral-peito": {{ 'selo-recorte-catedral.png' | file_url | json }},
+    "selo-casarao-peito": {{ 'selo-recorte-casarao.png' | file_url | json }},
+    "selo-ponte-dos-ingleses-peito": {{ 'selo-recorte-ponte.png' | file_url | json }},
+    "selo-pickup-vermelha-peito": {{ 'selo-recorte-pickup.png' | file_url | json }},
+    "selo-veleiro-peito": {{ 'selo-recorte-veleiro.png' | file_url | json }}
   },
   "costas": [
     {%- assign primeiro = true -%}
@@ -302,7 +307,8 @@
     const nf = nova(st.frente, 'frente'), ovf = vf.querySelector('.m-vista__nova');
     $('#pos-frente').hidden = !nf;
     const vfa = velha(st.frente, 'frente');
-    if (nf) pos(ovf, nf, POSF[st.pf]); else if (vfa) pos(ovf, vfa, {l: 62, t: 24, w: 16}); else ovf.hidden = true;
+    const sfa = !temFoto() && seloDe(st.frente);
+    if (nf) pos(ovf, nf, POSF[st.pf]); else if (sfa) pos(ovf, sfa, {l: 62, t: 23, w: 11}); else if (vfa) pos(ovf, vfa, {l: 62, t: 24, w: 16}); else ovf.hidden = true;
     ovf.classList.toggle('m-vista__nova--velha', !nf && !!vfa);
     document.querySelectorAll('#pos-frente [data-pf]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pf === st.pf));
 
