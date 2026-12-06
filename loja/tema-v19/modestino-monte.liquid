@@ -197,8 +197,8 @@
           <div class="m-tamarte" id="pos-frente" hidden>
             <p>Onde vai a arte na frente</p>
             <div role="radiogroup" aria-label="Posição na frente" style="grid-template-columns:1fr 1fr">
-              <button type="button" data-pf="Frente centro pequena" aria-pressed="true">Centro<small>pequena · 12 cm</small></button>
-              <button type="button" data-pf="Peito esquerdo" aria-pressed="false">Peito esquerdo<small>10 cm</small></button>
+              <button type="button" data-pf="Peito esquerdo" aria-pressed="true">Peito esquerdo<small>10 cm</small></button>
+              <button type="button" data-pf="Frente centro pequena" aria-pressed="false">Centro<small>10 cm</small></button>
             </div>
           </div>
           <div class="m-artes" id="artes-frente"></div>
@@ -256,7 +256,7 @@
   const desc = n => n >= 3 ? 5 : n === 2 ? 3.75 : 0;
   const TINTA = {'Preto': '#1d1c1a', 'Mapple Brown': '#5B3F30', 'Off White': '#ECE7DE', 'Marinho': '#1F2A44', 'Evergreen': '#2F4A3A', 'Verde Jungle': '#3E4A2F'};
   const FOTO = ['Preto', 'Mapple Brown', 'Off White'];
-  const st = {modelo: 'Tech Modal', cor: 'Preto', frente: null, costas: null, etapa: 1, cm: 20, lado: 'centro', pf: 'Frente centro pequena'};
+  const st = {modelo: 'Tech Modal', cor: 'Preto', frente: null, costas: null, etapa: 1, cm: 20, lado: 'centro', pf: 'Peito esquerdo'};
   const K = () => FOTO.includes(st.cor) ? st.cor : 'Preto';
   const mc = () => st.modelo + ' · ' + st.cor;
   const temFoto = () => st.modelo === 'Tech Modal' && FOTO.includes(st.cor);
@@ -276,7 +276,7 @@
     if (!c || nova(c, 'costas') || seloDe(c) || !temFoto()) return lisaC();
     return (c.ests && st.est && c.imgE && c.imgE[st.cor] && c.imgE[st.cor][st.est]) || c.img[st.cor];
   };
-  const POSF = {'Frente centro pequena': {l: 50, t: 24, w: 22}, 'Peito esquerdo': {l: 62, t: 25, w: 12}};
+  const POSF = {'Peito esquerdo': {l: 62, t: 25, w: 12}, 'Frente centro pequena': {l: 50, t: 24, w: 12}};
   const TAMC = {10: 16, 20: 28, 30: 40};
   function pos(img, src, o) { img.src = src; img.style.left = o.l + '%'; img.style.top = o.t + '%'; img.style.width = o.w + '%'; img.hidden = false; }
   function inset(fig, it) {
@@ -360,7 +360,7 @@
     if (n === 2) lista('#artes-frente', D.frente, 'frente');
     if (n === 3) lista('#artes-costas', D.costas, 'costas');
     if (n === 4) {
-      const f = st.frente ? st.frente.titulo + (nova(st.frente, 'frente') ? ' (' + (st.pf === 'Peito esquerdo' ? 'peito esquerdo' : 'centro, pequena') + ')' : '') : 'lisa';
+      const f = st.frente ? st.frente.titulo + (nova(st.frente, 'frente') ? ' (' + (st.pf === 'Peito esquerdo' ? 'peito esquerdo, 10 cm' : 'centro, 10 cm') + ')' : '') : 'lisa';
       const c = st.costas ? st.costas.titulo + (st.costas.ests ? ' (' + st.est + ')' : '') + ((seloDe(st.costas) || nova(st.costas, 'costas')) ? ' (' + tamTxt() + ', ' + st.cm + ' cm)' : '') : 'sem arte';
       $('#monte-resumo').textContent = `${st.modelo} ${st.cor} · frente: ${f} · costas: ${c}`;
       $('#monte-semtroca').hidden = !(st.frente || st.costas);
