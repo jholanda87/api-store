@@ -30,7 +30,7 @@ Tudo o que fizemos se encaixa num desses passos. O que não se encaixa, sai.
 | **Conteúdo** | Método de carrossel de texto, reels de opinião (6 roteiros), série Buenos Aires, cultura do viajante | `conteudo/` |
 | **Vídeos feitos** | Fit check BA (com "OUTFIT CHECK"), clipes Stenio e Jorge (corte na batida + "BUENOS AIRES TRIP"), 3 clipes empilhados, "viaja rico" (GTA), Tianguá | entregues no chat (não estão no repositório) |
 | **Termo-marca** | **ModTech**: nome do perfil, hashtag #modtech, cupom MODTECH10 | a criar o cupom |
-| **Loja** | 2 modelos: **Tech Modal** (Preto, Mapple Brown, Off White, Marinho, Evergreen) e **Oversized** (Preto, Verde Jungle), mesmo preço (lisa R$ 80, estampada R$ 90). 8 artes novas (MDST Costura, M Cursivo, Emblema Branco, Emblema Vermelho, MDST Clube, World Club, Sol e Lua, Ponte dos Ingleses) em **rascunho**, com escolha de posição (frente 25 cm, peito 10 cm, costas 32×35). todas as estampas em Tech Modal e Oversized; mais de 1.400 combinações na loja (1.483 exatas, dez/2026) | Shopify |
+| **Loja** | 2 modelos: **Tech Modal** (Preto, Mapple Brown, Off White, Marinho, Evergreen) e **Oversized** (Preto, Verde Jungle), mesmo preço (lisa R$ 80, estampada R$ 90). 8 artes novas (MDST Costura, M Cursivo, Emblema Branco, Emblema Vermelho, MDST Clube, World Club, Sol e Lua, Ponte dos Ingleses) em **rascunho**, com posição: frente centro pequena ou peito esquerdo; costas pequena, média ou grande. Toda arte serve em todo modelo e cor; +2.200 combinações (≈2.243, dez/2026). Peça com estampa não tem troca (aviso fixo no Monte a sua e na página do produto) | Shopify |
 
 ## 3. O que sai (não gastar mais tempo)
 
@@ -117,6 +117,6 @@ Tudo o que fizemos se encaixa num desses passos. O que não se encaixa, sai.
 
 Cópia "Modestino v19 - publicar este" (tema 168557445168), ainda não publicada:
 - **Abas do topo:** TECH MODAL · OVERSIZED · MONTE A SUA. Tech Modal e Oversized abrem a página das lisas filtrada (`/pages/basicas?modelo=...`).
-- **Monte a sua:** a etapa 1 é escolher o modelo (Tech Modal / Oversized) e a cor de cada modelo. As artes mostradas dependem do modelo e da cor, e o contador passou a "+1.400 combinações".
+- **Monte a sua:** a etapa 1 é escolher o modelo (Tech Modal / Oversized) e a cor de cada modelo. As artes mostradas dependem do modelo e da cor, e o contador passou a "+2.200 combinações". Cada modelo/cor mostra a sua foto lisa; as artes novas aparecem por cima na posição e no tamanho escolhidos; artes antigas em cor nova mostram a arte num quadro ao lado. Aviso "peça personalizada não tem troca" no resumo, no carrinho e na página do produto.
 - **Página de produto:** as opções agora são lidas pelo nome (Modelo e cor, Posição da estampa, Estampa, Tamanho), não mais pela ordem.
-- **Pendente:** fotos reais em Marinho, Evergreen e Verde Jungle (hoje aparecem fotos da preta) e a página dos kits (rascunho), que ainda lê o estoque pela ordem antiga.
+- **Pendente:** fotos reais das cores novas (hoje: lisa feita a partir da prova; costas usam a mesma foto da frente) e a página dos kits (rascunho), que ainda lê o estoque pela ordem antiga.
