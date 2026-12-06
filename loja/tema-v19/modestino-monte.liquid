@@ -150,7 +150,7 @@
     "selo-ponte-dos-ingleses-peito": {{ 'selo-recorte-ponte.png' | file_url | json }},
     "selo-pickup-vermelha-peito": {{ 'selo-recorte-pickup.png' | file_url | json }},
     "selo-veleiro-peito": {{ 'selo-recorte-veleiro.png' | file_url | json }},
-    "selo-modestino-peito": {{ selo_nome | json }}
+    "selo-modestino-peito": {{ 'selo-recorte-nome.png' | file_url | json }}
   },
   "costas": [
     {%- assign primeiro = true -%}
@@ -292,7 +292,7 @@
   const mc = () => st.modelo + ' · ' + st.cor;
   const temFoto = () => st.modelo === 'Tech Modal' && FOTO.includes(st.cor);
   const serve = () => true;
-  const seloDe = (it) => it && D.selos && D.selos[it.handle] && !(it.handle === 'selo-modestino-peito' && st.cor === 'Off White' && temFoto()) ? D.selos[it.handle] : null;
+  const seloDe = (it) => it && D.selos && D.selos[it.handle];
   const nova = (it, lado) => { const v = it && D.novas && D.novas[it.handle]; if (!v) return null; if (typeof v === 'string') return v; if (v.frente) return v[lado]; return v[st.cor] || v['Preto']; };
   const velha = (it, lado) => (it && !nova(it, lado) && !seloDe(it) && !temFoto() && D.velhas[it.handle]) ? D.velhas[it.handle] : null;
   const VEL = {"andorinhas": ["c", 23.5], "bolhas-modestino": ["c", 25.2], "caju-colorido": ["c", 29.5], "caju": ["c", 29.7], "camiseta-cavalheiro-rosto": ["f", 4.4], "camiseta-nome-modestino": ["f", 7], "carcara-em-voo": ["c", 32], "carcara-na-estaca": ["c", 27.3], "carcara-no-chao-rachado": ["c", 32], "carcara-no-galho": ["c", 25.7], "carnauba-a-folha": ["c", 26.1], "carnauba-folha-e-lua": ["c", 24.1], "carnauba-o-broto": ["c", 23.3], "carnauba-tres-folhas": ["c", 25.8], "cavalheiro-colorido": ["c", 12.5], "garca-na-lagoa": ["c", 28.7], "garca-tres-garcas": ["c", 32], "garca-voando": ["c", 32], "happy-hour": ["c", 20.1], "jangada-com-o-sol": ["c", 32], "jangada-lua-e-estrelas": ["c", 32], "jangada-rumo-ao-sol": ["c", 32], "modestino-club": ["f", 10], "surf": ["c", 26]};
@@ -350,7 +350,7 @@
     const vfa = velha(st.frente, 'frente');
     const sfa = seloDe(st.frente);
     if (nf) pos(ovf, nf, ponte ? geoF(18, false) : geoF(10, st.pf === 'Peito esquerdo')); else if (sfa) pos(ovf, sfa, geoF(8, true)); else if (vfa) pos(ovf, vfa, geoF(velCm(st.frente), true)); else ovf.hidden = true;
-    ovf.classList.toggle('m-vista__nova--velha', !!(st.frente && st.frente.handle === 'selo-modestino-peito'));
+    ovf.classList.remove('m-vista__nova--velha');
     document.querySelectorAll('#pos-frente [data-pf]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pf === st.pf));
 
     const ests = st.costas && st.costas.ests, eb = $('#est-botoes');
