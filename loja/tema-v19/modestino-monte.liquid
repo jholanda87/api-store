@@ -305,10 +305,11 @@
       inset(fig, it);
     });
     const nf = nova(st.frente, 'frente'), ovf = vf.querySelector('.m-vista__nova');
-    $('#pos-frente').hidden = !nf;
+    const ponte = !!(st.frente && st.frente.handle === 'ponte-dos-ingleses');
+    $('#pos-frente').hidden = !nf || ponte;
     const vfa = velha(st.frente, 'frente');
     const sfa = !temFoto() && seloDe(st.frente);
-    if (nf) pos(ovf, nf, POSF[st.pf]); else if (sfa) pos(ovf, sfa, {l: 62, t: 23, w: 11}); else if (vfa) pos(ovf, vfa, {l: 62, t: 24, w: 16}); else ovf.hidden = true;
+    if (nf) pos(ovf, nf, ponte ? {l: 50, t: 19, w: 24} : POSF[st.pf]); else if (sfa) pos(ovf, sfa, {l: 62, t: 23, w: 11}); else if (vfa) pos(ovf, vfa, {l: 62, t: 24, w: 16}); else ovf.hidden = true;
     ovf.classList.toggle('m-vista__nova--velha', !nf && !!vfa);
     document.querySelectorAll('#pos-frente [data-pf]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pf === st.pf));
 
@@ -360,7 +361,7 @@
     if (n === 2) lista('#artes-frente', D.frente, 'frente');
     if (n === 3) lista('#artes-costas', D.costas, 'costas');
     if (n === 4) {
-      const f = st.frente ? st.frente.titulo + (nova(st.frente, 'frente') ? ' (' + (st.pf === 'Peito esquerdo' ? 'peito esquerdo, 10 cm' : 'centro, 10 cm') + ')' : '') : 'lisa';
+      const f = st.frente ? st.frente.titulo + (nova(st.frente, 'frente') && st.frente.handle !== 'ponte-dos-ingleses' ? ' (' + (st.pf === 'Peito esquerdo' ? 'peito esquerdo, 10 cm' : 'centro, 10 cm') + ')' : '') : 'lisa';
       const c = st.costas ? st.costas.titulo + (st.costas.ests ? ' (' + st.est + ')' : '') + ((seloDe(st.costas) || nova(st.costas, 'costas')) ? ' (' + tamTxt() + ', ' + st.cm + ' cm)' : '') : 'sem arte';
       $('#monte-resumo').textContent = `${st.modelo} ${st.cor} · frente: ${f} · costas: ${c}`;
       $('#monte-semtroca').hidden = !(st.frente || st.costas);
@@ -411,7 +412,7 @@
     const tam = (document.querySelector('input[name="tam"]:checked') || {}).value;
     const pr = principal();
     const handle = pr ? pr.handle : 'camiseta-basica-modestino';
-    const posicao = pr && pr === st.costas ? 'Costas ' + tamTxt() : st.pf;
+    const posicao = pr && pr === st.costas ? 'Costas ' + tamTxt() : (pr && pr.handle === 'ponte-dos-ingleses' ? 'Frente centro pequena' : st.pf);
     try {
       const p = await (await fetch(`/products/${handle}.js`)).json();
       const nomes = (p.options || []).map(o => typeof o === 'string' ? o : o.name);
@@ -420,7 +421,7 @@
       if (!v) throw new Error();
       const props = {
         'Modelo': st.modelo + ' ' + st.cor,
-        'Frente': st.frente ? st.frente.titulo + (nova(st.frente, 'frente') ? ' (' + st.pf + ')' : '') : 'Lisa',
+        'Frente': st.frente ? st.frente.titulo + (nova(st.frente, 'frente') ? ' (' + (st.frente.handle === 'ponte-dos-ingleses' ? 'centralizada, largura da gola' : st.pf) + ')' : '') : 'Lisa',
         'Costas': st.costas ? st.costas.titulo : 'Sem arte',
         '_img_frente': imgF(), '_img_costas': imgC()
       };
