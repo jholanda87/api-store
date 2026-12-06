@@ -193,8 +193,7 @@
       </ol>
       <ul class="m-mhero__precos" aria-label="Preços">
         <li><strong>R$ 80</strong> lisa</li>
-        <li><strong>R$ 90</strong> estampada</li>
-        <li><strong>R$ 99</strong> colorida e lançamento</li>
+        <li><strong>R$ 89</strong> estampada</li>
       </ul>
       <p class="m-mhero__nota">Feita sob encomenda: 5 dias para personalizar + 2 para despacho.</p>
     </header>
@@ -305,7 +304,7 @@
   const geoC = (cm) => { const [y0, x, y] = med('c'); return {l: 50, t: y0 + COSTAS_TOPO * y, w: cm * x}; };
   const vf = $('#vista-frente'), vc = $('#vista-costas');
   let noCarrinho = 0;
-  fetch('/cart.js').then(r => r.json()).then(c => { noCarrinho = c.items.filter(i => i.final_price < 9900).reduce((s, i) => s + i.quantity, 0); preco(); }).catch(() => {});
+  fetch('/cart.js').then(r => r.json()).then(c => { noCarrinho = c.items.filter(i => i.final_price <= 8900).reduce((s, i) => s + i.quantity, 0); preco(); }).catch(() => {});
 
   const imgF = () => (st.frente && !nova(st.frente, 'frente') && temFoto()) ? st.frente.img[st.cor] : lisaF();
   const imgC = () => {
@@ -414,8 +413,7 @@
     const out = $('#monte-preco'), nota = $('#monte-nota');
     if (!st.frente && !st.costas) { out.textContent = brl(80); nota.textContent = 'Lisa, sem arte: é a nossa ' + st.modelo + ' básica.'; return; }
     const pr = principal(), base = pr ? pr.preco / 100 : 80;
-    if (pr && pr.exclusiva) { out.textContent = brl(base); nota.textContent = 'Exclusiva: preço fixo, fora do desconto por quantidade.'; return; }
-    const n = noCarrinho + 1, d = desc(n);
+        const n = noCarrinho + 1, d = desc(n);
     out.textContent = brl(base - d);
     nota.textContent = d ? `Com ${n} peças no carrinho, cada uma sai ${brl(d)} mais barata.` : 'Leve 2 ou mais e o desconto entra sozinho no carrinho.';
   }

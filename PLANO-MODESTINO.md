@@ -30,7 +30,7 @@ Tudo o que fizemos se encaixa num desses passos. O que não se encaixa, sai.
 | **Conteúdo** | Método de carrossel de texto, reels de opinião (6 roteiros), série Buenos Aires, cultura do viajante | `conteudo/` |
 | **Vídeos feitos** | Fit check BA (com "OUTFIT CHECK"), clipes Stenio e Jorge (corte na batida + "BUENOS AIRES TRIP"), 3 clipes empilhados, "viaja rico" (GTA), Tianguá | entregues no chat (não estão no repositório) |
 | **Termo-marca** | **ModTech**: nome do perfil, hashtag #modtech, cupom MODTECH10 | a criar o cupom |
-| **Loja** | 2 modelos: **Tech Modal** (Preto, Mapple Brown, Off White, Marinho, Evergreen) e **Oversized** (Preto, Verde Jungle), mesmo preço (lisa R$ 80, estampada R$ 90). 8 artes novas (MDST Costura, M Cursivo, Emblema Branco, Emblema Vermelho, MDST Clube, World Club, Sol e Lua, Ponte dos Ingleses) em **rascunho**, com posição: frente centro pequena ou peito esquerdo; costas pequena, média ou grande. Toda arte serve em todo modelo e cor; +2.200 combinações (≈2.243, dez/2026). Peça com estampa não tem troca (aviso fixo no Monte a sua e na página do produto) | Shopify |
+| **Loja** | 2 modelos: **Tech Modal** (Preto, Mapple Brown, Off White, Marinho, Evergreen) e **Oversized** (Preto, Verde Jungle), mesmo preço (lisa R$ 80, estampada R$ 89 — frente, costas ou as duas; desconto por quantidade vale para todas). 8 artes novas (MDST Costura, M Cursivo, Emblema Branco, Emblema Vermelho, MDST Clube, World Club, Sol e Lua, Ponte dos Ingleses) em **rascunho**, com posição: frente centro pequena ou peito esquerdo; costas pequena, média ou grande. Toda arte serve em todo modelo e cor; +2.200 combinações (≈2.243, dez/2026). Peça com estampa não tem troca (aviso fixo no Monte a sua e na página do produto) | Shopify |
 
 ## 3. O que sai (não gastar mais tempo)
 
@@ -44,7 +44,7 @@ Tudo o que fizemos se encaixa num desses passos. O que não se encaixa, sai.
 ## 4. Pendências reais (em ordem)
 
 1. **Publicar as 8 artes novas** (rascunho) e ajustar as abas Tech Modal / Oversized no editor de tema. Estampas antigas já migradas para o Oversized.
-2. **Publicar as 4 estampas** (Jorge, na Shopify) e definir se o Surf (DTF colorido) tem preço diferente de R$ 90.
+2. **Publicar as 4 estampas** (Jorge, na Shopify) e definir se o Surf (DTF colorido) tem preço diferente de R$ 89 (hoje: R$ 89, igual às outras).
 2. **Criar o cupom MODTECH10** e trocar o nome do perfil para "Modestino | Camiseta Tech".
 3. **Automação de direct** "comenta MODTECH → recebe link": recurso nativo do Instagram ou ManyChat (grátis no começo).
 4. **Primeiro reels de teste** (roteiro "Nunca compre camiseta um tamanho maior" ou "7 dias, 1 mochila, 3 camisetas").
