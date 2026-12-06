@@ -110,3 +110,13 @@ Tudo o que fizemos se encaixa num desses passos. O que não se encaixa, sai.
 | Qui | 1 reels de teste (roteiro de opinião ou fit check) | 15 min para gravar |
 | Sáb | Stories com enquete + bastidor | 5 min |
 | Dom | Olhar números (alcance de não seguidores, salvamentos, directs, vendas) e escolher o campeão | 10 min |
+
+---
+
+## 8. Tema v19 (06/12/2026, em teste)
+
+Cópia "Modestino v19 - publicar este" (tema 168557445168), ainda não publicada:
+- **Abas do topo:** TECH MODAL · OVERSIZED · MONTE A SUA. Tech Modal e Oversized abrem a página das lisas filtrada (`/pages/basicas?modelo=...`).
+- **Monte a sua:** a etapa 1 é escolher o modelo (Tech Modal / Oversized) e a cor de cada modelo. As artes mostradas dependem do modelo e da cor, e o contador passou a "+1.400 combinações".
+- **Página de produto:** as opções agora são lidas pelo nome (Modelo e cor, Posição da estampa, Estampa, Tamanho), não mais pela ordem.
+- **Pendente:** fotos reais em Marinho, Evergreen e Verde Jungle (hoje aparecem fotos da preta) e a página dos kits (rascunho), que ainda lê o estoque pela ordem antiga.
