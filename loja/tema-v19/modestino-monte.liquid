@@ -181,16 +181,11 @@
   <div class="m-monte__wrap">
     <header class="m-mhero">
       <h1 class="m-mhero__titulo">Monte a <em>sua</em> camiseta</h1>
-      <p class="m-mhero__sub">Escolha o modelo, a cor e as artes da frente e das costas.<br>Ou deixe lisa.</p>
+      <p class="m-mhero__sub">Escolha modelo, cor e artes da frente e das costas, ou deixe lisa.</p>
       <div class="m-mhero__fatos">
         <p class="m-fato"><strong>+2.200</strong><span>combinações possíveis</span></p>
         <p class="m-fato"><strong>7</strong><span>cores em 2 modelos</span></p>
       </div>
-      <ol class="m-mhero__como" aria-label="Como funciona">
-        <li><strong>1</strong>Modelo: Tech Modal (ajustada) ou Oversized (ampla)</li>
-        <li><strong>2</strong>Cor: 5 na Tech Modal, 2 na Oversized</li>
-        <li><strong>3</strong>Arte: frente pequena ou peito; costas P, M ou G</li>
-      </ol>
       <ul class="m-mhero__precos" aria-label="Preços">
         <li><strong>R$ 80</strong> lisa</li>
         <li><strong>R$ 89</strong> estampada</li>
@@ -478,7 +473,7 @@
 </script>
 
 {% stylesheet %}
-.m-mhero__sub,.m-mhero__nota{text-wrap:balance}
+.m-mhero__nota{text-wrap:balance}
 .m-mhero__como{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:6px;text-align:left}
 .m-mhero__como li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;background:#E4DDD0;font-size:.92rem}
 .m-mhero__como strong{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#22201D;color:#ECE7DE;font-size:.85rem}
@@ -510,7 +505,7 @@
 
 .m-mhero{background:none;color:#22201D;padding:0;text-align:center;margin:0 auto 20px;max-width:720px}
 .m-mhero__titulo{font-size:clamp(2.2rem,8vw,3.6rem);line-height:1.05;margin:0}
-.m-mhero__sub{font-size:1.15rem;margin:10px 0 18px;color:#22201D}
+.m-mhero__sub{font-size:1rem;line-height:1.4;margin:10px -4px 18px;color:#22201D}
 .m-mhero__fatos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
 .m-fato{margin:0;padding:14px 8px;border-radius:12px;background:#22201D;color:#ECE7DE;display:grid;gap:2px}
 .m-fato strong{font-size:clamp(1.8rem,7vw,2.6rem);line-height:1;font-weight:700}
